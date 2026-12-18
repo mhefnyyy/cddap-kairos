@@ -1,6 +1,6 @@
 # KAIROS/1 Mini-RFC: Member 3 sections (draft)
 
-This file has two contributions to the Mini-RFC. The first is the **deadline execution** subsection of section 5, *Reliability & Performance Features*. The second is section 7, *Example Use Case Walkthrough*. Text marked `[[TODO …]]` is a placeholder. It gets filled from the Phase 2 experiment runs (high jitter and the controlled late-arrival test) and from the PCAP captures. Every number shown without a TODO comes from the localhost run described in 7.1.
+This file has two contributions to the Mini-RFC. The first is the **deadline execution** subsection of section 5, *Reliability & Performance Features*. The second is section 7, *Example Use Case Walkthrough*. Experiment numbers come from the Phase 2 high-jitter run: real Linux netem `delay 40ms 20ms` on `lo` inside a Linux container (Docker Desktop LinuxKit kernel 7.0.14), Python 3.12, 4 clients, 5 runs × 50 commands, 500 ms lead, seeds 1–5, one PCAP per run. They also come from `scripts/late_arrival_test.py`. The walkthrough in section 7 uses a separate un-impaired localhost run, so that the exchange is easy to follow.
 
 ---
 
@@ -47,7 +47,7 @@ Each received `EXECUTE_AT` goes through these checks in order. Each terminal out
 
 | Order | Check | Outcome | Executed? | ACTION_CONFIRM |
 |---|---|---|---|---|
-| 1 | Session id ≠ current session | `REJECTED_SESSION` | no | none (CSV only) [[TODO: wire code if Member 1 adds one]] |
+| 1 | Session id ≠ current session | `REJECTED_SESSION` | no | none (CSV only; no wire code yet) |
 | 2 | `(session, cmd_id)` already seen | `DUPLICATE` | no | `DUPLICATE` |
 | 3 | Clock sync not ready | `REJECTED_NOT_READY` | no | none (CSV only) |
 | 4 | `target_local ≤ local_now` | `LATE_DROPPED` | **never** | `LATE_DROPPED` |
@@ -55,7 +55,8 @@ Each received `EXECUTE_AT` goes through these checks in order. Each terminal out
 | — | still queued at shutdown or session change | `CANCELLED` | no | none (CSV only) |
 
 * **Command identity.** `cmd_id` is 16 bits and only unique inside one session, so a command's identity is `(session, cmd_id)`. The client remembers the most recent 4096 identities, which keeps memory bounded. A command that is rejected as not-ready is *not* remembered, so a copy that arrives after synchronization is ready can still execute.
-* **Readiness.** For now: at least `--min-sync-samples` (default 4) valid samples in the RWO window. [[TODO: replace with the readiness signal from clock_sync.py once merged.]]
+* **Readiness.** At least `--min-sync-samples` (default 4) valid samples in the RWO window. This is the interim rule until the clock-sync module (5.y) exposes its own readiness signal.
+* **Session check is pending integration.** The client checks a session only after the server announces one (Member 1's session id). Until then, the controlled test's 3 stale-epoch commands still executed (`stale_session_executed: 3`), and they are reported as a known gap.
 * **Late arrivals are never executed.** An expired command is dropped and reported; it is never run late "to recover". A datagram that never arrives produces *no* local record. The analysis reports it as **missing**, never as late.
 * **Overshoot is not lateness.** A command that arrived in time but fired slightly after `target_local` is `EXECUTED`, and its `overshoot_us = local_exec − target_local` is recorded.
 
@@ -93,13 +94,31 @@ Every outcome produces one row of `<client>_exec.csv`. Analytics (section 6) use
 
 ### 5.x.8 Measured performance
 
-| Scenario | Tolerance | Max \|target error\| | Divergence min / median / max | Late drops | Missing |
-|---|---|---|---|---|---|
-| Baseline (localhost, 2 runs × 20 cmds, pre-Phase-2 runner) | 5 ms | — | max 1.87 ms | 0 | 0 |
-| High jitter, `delay 40ms 20ms` (5 runs × 50 cmds) | ±25 ms | [[TODO]] | [[TODO]] | [[TODO]] | [[TODO]] |
-| Controlled late arrival (10 on-time, 10 late by 20 ms, 5 duplicates) | — | 0.44 ms (on-time cmds) | n/a | 10/10 dropped and confirmed | 0 |
+**Two error measures.** *Confirmation error* is `corrected_exec − target_server`. It is computed with each client's own offset estimate, so it only shows **scheduling precision**: clock-estimation error cancels out of it. *True error* is the real accuracy. On localhost every node shares one physical clock, and client clocks are shifted by a known injected skew. The true server time of an execution is therefore `local_exec − skew`, which does not depend on the offset estimate. Divergence is measured the same way: true divergence is the latest minus the earliest true execution time across the 4 clients. Acceptance is judged on the **true** values.
 
-[[TODO: one paragraph explaining variance in the high-jitter runs; keep failed runs.]]
+**High jitter: netem `delay 40ms 20ms`, tolerance ±25 ms.** 5 runs × 50 commands × 4 clients = 1000 execution opportunities.
+
+| Run (seed) | Complete cmds | Late drops | Missing | Confirmation divergence max (ms) | True divergence min / median / max (ms) | Max true \|target error\| (ms) | PCAP (bytes) |
+|---|---|---|---|---|---|---|---|
+| 1 (1) | 50/50 | 0 | 0 | 0.156 | 1.89 / 5.60 / 11.71 | 8.10 | 393,154 |
+| 2 (2) | 50/50 | 0 | 0 | 0.144 | 0.75 / 5.89 / 13.25 | 9.12 | 392,126 |
+| 3 (3) | 50/50 | 0 | 0 | 16.917 | 1.11 / 5.10 / 18.21 | 19.36 | 390,352 |
+| 4 (4) | 50/50 | 0 | 0 | 0.171 | 1.83 / 6.21 / 13.66 | 8.58 | 391,828 |
+| 5 (5) | 50/50 | 0 | 0 | 0.572 | 1.65 / 6.00 / 12.13 | 8.99 | 390,754 |
+| **All** | **250/250** | **0** | **0** | — | median **5.76**, worst **18.21** | worst **19.36** | 5 captures |
+
+All 5 runs are within ±25 ms. Across the 250 commands, the median true divergence is 5.76 ms and the worst is 18.21 ms. Confirmation divergence stays below 0.6 ms in 4 of 5 runs. That confirms the executor fires within a fraction of a millisecond of its own local deadline, and that almost all of the true error comes from **offset estimation under jitter**. With independent uniform 20–60 ms one-way delays, each SYNC sample's offset is biased by half the forward/return asymmetry, which can be up to ±20 ms per sample. The RWO filter (RTT-weighted, MAD outlier rejection) averages this down to a few milliseconds, but it cannot remove it. In **run 3** a single command (cmd 7) shows a 16.9 ms confirmation divergence and a 19.4 ms true error: client 2 executed about 17 ms after its local deadline. The confirmation divergence shows this is a **scheduling overshoot**, not an estimation error. The most likely cause is that the executor thread was descheduled inside the container during the final wait. The run was kept and is reported, not re-run. No command arrived late: with a 500 ms lead, the maximum 60 ms one-way delay always leaves enough margin.
+
+**Controlled late arrival** (`scripts/late_arrival_test.py`: 10 on-time commands with 300 ms lead, 10 commands already 20 ms past their deadline, 5 immediate duplicates, 3 stale-epoch commands; one client with +75 ms skew).
+
+| Condition | EXECUTED | LATE_DROPPED (client CSV / server confirms) | DUPLICATE | Executed twice | Max \|target error\| of on-time cmds | Result |
+|---|---|---|---|---|---|---|
+| No impairment | 13 (10 on-time + 3 stale) | 10 / 10 | 5 | 0 | 1.51 ms | PASS |
+| netem `delay 40ms 20ms` | 13 (10 on-time + 3 stale) | 10 / 10 | 5 | 0 | 0.98 ms | PASS |
+
+Every expired command was dropped and explicitly reported to the server. None was executed late. Duplicates were reported and never executed twice, even when jitter reordered a duplicate ahead of the original.
+
+**Baseline (localhost, no impairment, 2 runs × 20 commands).** Confirmation divergence was at most 1.87 ms, with 0 late drops and 0 missing.
 
 ---
 
@@ -159,10 +178,42 @@ Execution divergence (latest − earliest) = **0.003 ms**. The command passes th
 
 ### 7.6 Late-arrival example
 
-[[TODO: paste one LATE_DROPPED row from `scripts/late_arrival_test.py` output, e.g.
-`cmd 2: DEADLINE MISS, arrived 20.xxx ms late -> dropped`, and the matching
-`ACTION_CONFIRM status=LATE_DROPPED` on the server.]]
+This comes from a controlled late-arrival run. The client's clock is 75 ms ahead (offset −75066 µs). The scripted server sends cmd 2 with a deadline that has already passed:
+
+```
+c1 log : cmd 2: DEADLINE MISS, arrived 20.819 ms late -> dropped
+exec   : 2,BREACH,LATE_DROPPED,arrival=1797638140232489,target_server=1797638140136604,
+         target_local=1797638140211670,margin_ms=-20.819,...,note="late by 20.819 ms"
+TX     : ACTION_CONFIRM cmd=2 status=LATE_DROPPED local_exec=1797638140232489
+         corrected_exec=1797638140157423 offset=-75066us rtt=663us
+```
+
+`target_local = target_server − offset = …136604 + 75066 = …211670`. That is 20.819 ms before the arrival time of `…232489`, so admission check 4 (5.x.5) rejects the command. It is never buffered and never executed, and the server counts it as a deadline miss.
 
 ### 7.7 PCAP excerpt
 
-[[TODO: from the high-jitter run, `tcpdump -r <run>.pcap -X 'udp port 5600'`. Show one EXECUTE_AT and its ACTION_CONFIRM, and annotate the 16-byte header: magic, ver/type, flags, node, seq, 64-bit send time, checksum.]]
+This is an `EXECUTE_AT` captured with `tcpdump -i lo -w capture.pcap 'udp port 5600'` during a 4-client localhost run, shown with `tcpdump -nn -X`. It is a 30-byte UDP payload, starting at offset 0x1c after the IPv4 and UDP headers:
+
+```
+1797638146.032223 IP 127.0.0.1.5600 > 127.0.0.1.58842: UDP, length 30
+0x0010:  .... .... .... .... .... .... 4b14 0000
+0x0020:  005f 0006 62f1 3f21 0204 5ae6 0001 0100
+0x0030:  0662 f13f 28a3 0901 f401
+```
+
+| Bytes | Field | Value |
+|---|---|---|
+| `4b` | Magic | 0x4B (`'K'`) |
+| `14` | Version / type | version 1, type 4 = `EXECUTE_AT` |
+| `00` | Flags | none |
+| `00` | Node ID | 0 (server) |
+| `005f` | Sequence | 95 |
+| `0006 62f1 3f21 0204` | Send time (64-bit µs) | 1797638146032132 |
+| `5ae6` | Fletcher-16 checksum | 0x5AE6 |
+| `0001` | Command ID | 1 |
+| `01` | Action | 1 = `BREACH` |
+| `0006 62f1 3f28 a309` | Target time (64-bit µs) | 1797638146532105 |
+| `01f4` | Lead (ms) | 500 |
+| `01` | Session / epoch | 1 |
+
+The target is 499.973 ms after the header's send time, which is the 500 ms lead minus the server's processing time between issuing and sending. All multi-byte fields are big-endian (network byte order). The netem runs' captures (`high_jitter/*/capture.pcap` in the results archive) contain the same messages. Under netem, each datagram is additionally held for 20–60 ms on `lo`.
