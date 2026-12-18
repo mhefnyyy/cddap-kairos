@@ -7,7 +7,9 @@ Responsibilities (Project 3, §1.1):
                         four-timestamp method, smoothed by the RTT-Weighted
                         rolling Offset filter (RWO, original mechanism #1).
   * Deadline execution: buffers EXECUTE_AT and fires exactly when the
-                        offset-corrected clock reaches the target.
+                        offset-corrected clock reaches the target
+                        (kairos/scheduler.py: offset snapshot policy,
+                        duplicates, readiness, late drops, clean shutdown).
   * Late handling     : an EXECUTE_AT whose deadline already passed is
                         dropped, logged as a deadline miss and reported.
 
@@ -19,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import heapq
 import os
 import socket
 import statistics
@@ -31,11 +32,9 @@ from typing import Dict, List, Optional, Tuple
 from .packetlog import PacketLog
 from .protocol import (ActionCommand, ConfirmStatus, Flag, MsgType, Packet,
                        now_us)
+from .scheduler import EXEC_CSV_COLUMNS, Command, Outcome, Record, SchedulerRunner
 
-# How long before the deadline the executor stops sleeping and spin-waits.
-# Windows' default timer granularity is ~15.6 ms, so it needs a bigger margin.
 if sys.platform.startswith("win"):
-    SPIN_MARGIN_S = 0.025
     try:   # 1 ms timer resolution + HIGH_PRIORITY_CLASS so the scheduler
         import ctypes  # does not park the firing thread behind other apps
         ctypes.windll.winmm.timeBeginPeriod(1)
@@ -43,8 +42,20 @@ if sys.platform.startswith("win"):
             ctypes.windll.kernel32.GetCurrentProcess(), 0x00000080)
     except Exception:
         pass
-else:
-    SPIN_MARGIN_S = 0.003
+
+# outcomes that are reported to the server with an ACTION_CONFIRM
+_CONFIRM_STATUS = {
+    Outcome.EXECUTED: ConfirmStatus.EXECUTED,
+    Outcome.LATE_DROPPED: ConfirmStatus.LATE_DROPPED,
+    Outcome.DUPLICATE: ConfirmStatus.DUPLICATE,
+}
+
+
+def _action_name(a: int) -> str:
+    try:
+        return ActionCommand(a).name
+    except ValueError:
+        return f"ACTION_{a}"
 # let the spin-waiting executor thread regain the interpreter lock quickly
 sys.setswitchinterval(0.0005)
 
@@ -104,10 +115,14 @@ class Client:
         self.offset_us = 0                      # server_clock - local_clock
         self.last_rtt_us = 0
         self.pending: Dict[int, int] = {}        # seq of SYNC_REQ -> T1 (local)
-        self.known_cmds: set = set()
-        self.heap: List[Tuple[int, int, tuple]] = []   # (target_local_us, cmd_id, body)
-        self.cv = threading.Condition()
+        self.send_lock = threading.Lock()        # seq + socket shared by 3 threads
+        self.csv_lock = threading.Lock()
         self.running = True
+        self.min_sync_samples = getattr(a, "min_sync_samples", 4)
+        self.scheduler = SchedulerRunner(local_fn=self.local_now,
+                                         offset_fn=lambda: self.offset_us,
+                                         ready_fn=self.sync_ready,
+                                         on_outcome=self.on_outcome)
         self.t0 = now_us()
         os.makedirs(a.outdir, exist_ok=True)
         self.plog = PacketLog(os.path.join(a.outdir, f"packets_{a.name}.csv"), a.name)
@@ -118,9 +133,7 @@ class Client:
                               "window_n", "rtt_jitter_us"])
         self.exec_csv = open(os.path.join(a.outdir, f"{a.name}_exec.csv"), "w", newline="")
         self.exec_w = csv.writer(self.exec_csv)
-        self.exec_w.writerow(["cmd_id", "action", "status", "arrival_local_us",
-                              "target_server_us", "target_local_us", "margin_ms",
-                              "local_exec_us", "corrected_exec_us", "offset_us", "rtt_us"])
+        self.exec_w.writerow(EXEC_CSV_COLUMNS)
 
     # ---- clocks -------------------------------------------------------------
     def local_now(self) -> int:
@@ -132,15 +145,16 @@ class Client:
 
     def send(self, mtype: MsgType, body: tuple, flags: int = 0) -> Tuple[int, int]:
         """Returns (seq, send_time_us) — the exact T1 stamped into the header."""
-        self.seq = (self.seq + 1) & 0xFFFF
         if self.skew_us:
             flags |= Flag.SIM_SKEW
-        pkt = Packet(mtype, node_id=self.node_id or 0, seq=self.seq,
-                     send_time_us=self.local_now(), flags=flags, body=body)
-        raw = pkt.encode()
-        self.sock.sendto(raw, self.server)
-        self.plog.log("TX", self.server, pkt, raw)
-        return self.seq, pkt.send_time_us
+        with self.send_lock:
+            self.seq = (self.seq + 1) & 0xFFFF
+            pkt = Packet(mtype, node_id=self.node_id or 0, seq=self.seq,
+                         send_time_us=self.local_now(), flags=flags, body=body)
+            raw = pkt.encode()
+            self.sock.sendto(raw, self.server)
+            self.plog.log("TX", self.server, pkt, raw)
+            return pkt.seq, pkt.send_time_us
 
     # ---- INIT: registration ---------------------------------------------------
     def register(self) -> bool:
@@ -200,65 +214,52 @@ class Client:
                      f"filtered={self.offset_us / 1000:+.3f} ms")
 
     # ---- DATA: EXECUTE_AT handling ---------------------------------------------
-    def on_execute_at(self, pkt: Packet):
-        arrival = self.local_now()
-        cmd_id, action, target_server, lead_ms, epoch = pkt.body
-        if cmd_id in self.known_cmds:
-            self.send(MsgType.ACTION_CONFIRM,
-                      (cmd_id, int(ConfirmStatus.DUPLICATE), 0, 0, self.offset_us,
-                       max(self.last_rtt_us, 0), self.filter.rtt_jitter_us()))
-            return
-        self.known_cmds.add(cmd_id)
-        target_local = target_server - self.offset_us
-        margin_ms = (target_local - arrival) / 1000.0
-        if target_local <= arrival:
-            # Late Packet Handling: deadline already passed -> explicit drop
-            self.log(f"cmd {cmd_id}: DEADLINE MISS, arrived {-margin_ms:.3f} ms late -> dropped")
-            self.exec_w.writerow([cmd_id, ActionCommand(action).name, "LATE_DROPPED", arrival,
-                                  target_server, target_local, f"{margin_ms:.3f}", "", "",
-                                  self.offset_us, self.last_rtt_us])
-            self.exec_csv.flush()
-            self.send(MsgType.ACTION_CONFIRM,
-                      (cmd_id, int(ConfirmStatus.LATE_DROPPED), arrival, arrival + self.offset_us,
-                       self.offset_us, max(self.last_rtt_us, 0), self.filter.rtt_jitter_us()))
-            return
-        with self.cv:
-            heapq.heappush(self.heap, (target_local, cmd_id, (action, target_server, arrival, margin_ms)))
-            self.cv.notify()
-        self.log(f"cmd {cmd_id}: buffered {ActionCommand(action).name}, fires in {margin_ms:.1f} ms "
-                 f"(offset {self.offset_us / 1000:+.3f} ms)")
+    def sync_ready(self) -> bool:
+        """Interim readiness rule until clock_sync.py (Member 2) exposes one:
+        at least `min_sync_samples` valid samples in the RWO window."""
+        return self.filter.n() >= self.min_sync_samples
 
-    def executor_loop(self):
-        """Fires buffered commands at their offset-corrected local deadline."""
-        while self.running:
-            with self.cv:
-                while self.running and not self.heap:
-                    self.cv.wait(0.1)
-                if not self.running:
-                    return
-                target_local, cmd_id, (action, target_server, arrival, margin_ms) = self.heap[0]
-                wait_s = (target_local - self.local_now()) / 1e6
-                if wait_s > SPIN_MARGIN_S + 0.001:
-                    # coarse sleep (new cmds can interrupt); wake well before the
-                    # deadline because OS timers overshoot (Windows: ~15 ms)
-                    self.cv.wait(wait_s - SPIN_MARGIN_S)
-                    continue
-                heapq.heappop(self.heap)
-            # fine-grained spin for the last ~2 ms for sub-ms precision
-            while self.local_now() < target_local:
-                pass
-            local_exec = self.local_now()
-            corrected = local_exec + self.offset_us
-            err_ms = (corrected - target_server) / 1000.0
-            self.log(f"cmd {cmd_id}: *** {ActionCommand(action).name} EXECUTED *** "
-                     f"(local {local_exec}, server-time err {err_ms:+.3f} ms)")
-            self.exec_w.writerow([cmd_id, ActionCommand(action).name, "EXECUTED", arrival,
-                                  target_server, target_local, f"{margin_ms:.3f}", local_exec,
-                                  corrected, self.offset_us, self.last_rtt_us])
-            self.exec_csv.flush()
+    def on_execute_at(self, pkt: Packet):
+        cmd_id, action, target_server, lead_ms, epoch = pkt.body
+        cmd = Command(cmd_id=cmd_id, action=action, target_server_us=target_server,
+                      lead_ms=lead_ms, session=epoch, rtt_us=max(self.last_rtt_us, 0))
+        rec = self.scheduler.submit(cmd)
+        if rec.status is Outcome.QUEUED:
+            self.log(f"cmd {cmd_id}: buffered {_action_name(action)}, fires in "
+                     f"{cmd.margin_us / 1000:.1f} ms (offset {cmd.offset_sched_us / 1000:+.3f} ms)")
+
+    def on_outcome(self, rec: Record):
+        """Single sink for every terminal outcome (receive + executor threads)."""
+        c = rec.cmd
+        if rec.status is Outcome.EXECUTED:
+            self.log(f"cmd {c.cmd_id}: *** {_action_name(c.action)} EXECUTED *** "
+                     f"(local {rec.local_exec_us}, server-time err "
+                     f"{rec.target_error_us / 1000:+.3f} ms, overshoot "
+                     f"{rec.overshoot_us / 1000:.3f} ms)")
+        elif rec.status is Outcome.LATE_DROPPED:
+            self.log(f"cmd {c.cmd_id}: DEADLINE MISS, arrived {-c.margin_us / 1000:.3f} ms "
+                     f"late -> dropped")
+        else:
+            self.log(f"cmd {c.cmd_id}: {rec.status.value} {rec.note}".rstrip())
+        with self.csv_lock:
+            if not self.exec_csv.closed:
+                self.exec_w.writerow(rec.csv_row(_action_name))
+                self.exec_csv.flush()
+        status = _CONFIRM_STATUS.get(rec.status)
+        if status is None:
+            return     # no wire code for this outcome (yet); it is in the CSV only
+        if rec.status is Outcome.EXECUTED:
+            local_t, corr_t = rec.local_exec_us, rec.corrected_exec_us
+        elif rec.status is Outcome.LATE_DROPPED:
+            local_t, corr_t = c.arrival_local_us, c.arrival_local_us + c.offset_sched_us
+        else:
+            local_t = corr_t = 0
+        try:
             self.send(MsgType.ACTION_CONFIRM,
-                      (cmd_id, int(ConfirmStatus.EXECUTED), local_exec, corrected,
-                       self.offset_us, max(self.last_rtt_us, 0), self.filter.rtt_jitter_us()))
+                      (c.cmd_id, int(status), local_t, corr_t, c.offset_sched_us,
+                       max(self.last_rtt_us, 0), self.filter.rtt_jitter_us()))
+        except OSError:
+            pass   # socket already closed during shutdown
 
     # ---- main loop ---------------------------------------------------------------
     def run(self) -> int:
@@ -266,8 +267,9 @@ class Client:
         if not self.register():
             self.log("ERROR: registration failed")
             return 2
-        threading.Thread(target=self.sync_loop, daemon=True).start()
-        threading.Thread(target=self.executor_loop, daemon=True).start()
+        sync_t = threading.Thread(target=self.sync_loop, name="kairos-sync", daemon=True)
+        sync_t.start()
+        self.scheduler.start()
         end = time.monotonic() + self.a.duration_s
         try:
             while self.running and time.monotonic() < end:
@@ -291,15 +293,25 @@ class Client:
                 elif pkt.msg_type == MsgType.WELCOME:
                     pass   # duplicate WELCOME (our HELLO was retransmitted)
         finally:
-            self.running = False
-            with self.cv:
-                self.cv.notify_all()
-            try:
-                self.send(MsgType.BYE, (0,))
-            except OSError:
-                pass
-            self.sync_csv.close(); self.exec_csv.close(); self.plog.close()
+            self.shutdown(sync_t)
         return 0
+
+    def shutdown(self, sync_thread: Optional[threading.Thread] = None):
+        """Stop threads first, then report leftovers, then close files/socket."""
+        self.running = False
+        cancelled = self.scheduler.stop()          # joins executor, cancels queue
+        if cancelled:
+            self.log(f"shutdown: {len(cancelled)} queued command(s) cancelled")
+        if sync_thread is not None:
+            sync_thread.join(self.sync_interval_ms / 1000.0 + 0.5)
+        try:
+            self.send(MsgType.BYE, (0,))
+        except OSError:
+            pass
+        with self.csv_lock:
+            self.sync_csv.close(); self.exec_csv.close()
+        self.plog.close()
+        self.sock.close()
 
 
 def main(argv=None):
@@ -312,6 +324,8 @@ def main(argv=None):
     p.add_argument("--window", type=int, default=8, help="RWO filter window size")
     p.add_argument("--clock-skew-ms", type=float, default=0.0,
                    help="simulated local clock offset (testing only)")
+    p.add_argument("--min-sync-samples", type=int, default=4,
+                   help="sync samples required before commands are accepted")
     p.add_argument("--hello-retries", type=int, default=20)
     p.add_argument("--duration-s", type=float, default=120.0, help="safety stop")
     p.add_argument("--outdir", default="results/latest")
