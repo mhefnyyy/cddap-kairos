@@ -4,6 +4,20 @@ A single script runs everything and packs the results into one `.tar.gz`. It nee
 
 Total time is about 15 minutes for VM setup plus about 6 minutes for the experiments.
 
+## Fallback: run directly on a Mac (no VM, no netem)
+
+Use this if a VM is not an option. Because the Mac has no netem, the script switches automatically to `MODE=proxy`. In that mode, `scripts/jitter_proxy.py` sits between the clients and the server and holds every packet for a random 20–60 ms in both directions, which is the same as `netem delay 40ms 20ms`. The results are labelled `mode=proxy`; report them as *application-level jitter emulation*, not netem.
+
+1. Quit VMware Fusion. Open **Terminal**. If macOS asks to install the command line developer tools, click Install. That provides `git` and `python3`.
+2. Run:
+   ```bash
+   git clone https://github.com/mhefnyyy/cddap-kairos.git
+   cd cddap-kairos
+   bash scripts/run_member3_experiments.sh
+   ```
+   It asks for your Mac password once, because `tcpdump` needs it to capture the PCAPs on `lo0`. If you don't want to give it, add `PCAP=0 ` in front of the command and the run will produce no PCAPs.
+3. After about 6 minutes, the last line names `results/member3_….tar.gz`. Send that file back. In Finder, press ⌘⇧G and paste the folder path.
+
 ## A. Create the VM (VMware Fusion + CentOS Stream ISO)
 
 1. In VMware Fusion, choose **File → New** and drag in the CentOS Stream ISO. On an Apple-silicon Mac the ISO must be the **aarch64** build; on an Intel Mac use **x86_64**.
@@ -68,6 +82,7 @@ On the Mac, open `http://192.168.x.y:8000` in a browser and download the `member
 
 ## What "good" looks like
 
+- **True error / true divergence columns.** These use the injected clock skew as ground truth, so they don't depend on the offset estimate. The tolerance check uses them. The "vs confirm" columns only show scheduling precision.
 - **`SUMMARY.md` (high jitter).** Each run should show **5 PCAPs = yes**. Worst |target error| and divergence should be **≤ 25 ms**. Missing outcomes and late drops should both be **0**: with a 500 ms lead, 40 ± 20 ms of delay should not make commands late.
 - **Late-arrival tests.** Each should report `"pass": true`, with 10 `LATE_DROPPED`, 5 `DUPLICATE` and the on-time commands `EXECUTED`.
 - **If a run fails, keep it.** Don't re-run until it passes. The report has to explain failures, not hide them.

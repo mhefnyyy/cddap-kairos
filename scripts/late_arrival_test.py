@@ -86,6 +86,10 @@ def main(argv=None) -> int:
     p.add_argument("--late-by-ms", type=float, default=20.0, help="how far in the past")
     p.add_argument("--lead-ms", type=int, default=300)
     p.add_argument("--clock-skew-ms", type=float, default=75.0)
+    p.add_argument("--jitter-delay-ms", type=float, default=0.0,
+                   help="route through scripts/jitter_proxy.py with this mean delay "
+                        "(netem fallback; 0 = direct)")
+    p.add_argument("--jitter-ms", type=float, default=20.0)
     p.add_argument("--strict-session", action="store_true",
                    help="fail if stale-session commands execute")
     p.add_argument("--outdir", default=os.path.join(
@@ -94,8 +98,18 @@ def main(argv=None) -> int:
     os.makedirs(a.outdir, exist_ok=True)
 
     srv = ScriptedServer(0)
+    client_port, proxy = srv.port, None
+    if a.jitter_delay_ms > 0:
+        import threading
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        from jitter_proxy import JitterProxy
+        probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        probe.bind(("127.0.0.1", 0)); client_port = probe.getsockname()[1]; probe.close()
+        proxy = JitterProxy(client_port, ("127.0.0.1", srv.port), a.jitter_delay_ms,
+                            a.jitter_ms, seed=1)
+        threading.Thread(target=proxy.serve, daemon=True).start()
     cli = subprocess.Popen(
-        [sys.executable, "-m", "kairos.client", "--server", "127.0.0.1", "--port", str(srv.port),
+        [sys.executable, "-m", "kairos.client", "--server", "127.0.0.1", "--port", str(client_port),
          "--name", "c1", "--sync-interval-ms", "50", "--clock-skew-ms", str(a.clock_skew_ms),
          "--duration-s", "60", "--outdir", a.outdir],
         cwd=ROOT, stdout=open(os.path.join(a.outdir, "client.log"), "w"),
@@ -129,6 +143,8 @@ def main(argv=None) -> int:
     finally:
         if cli.poll() is None:
             cli.kill()
+        if proxy is not None:
+            proxy.stop()
 
     with open(os.path.join(a.outdir, "c1_exec.csv"), newline="") as f:
         rows = list(csv.DictReader(f))
@@ -164,7 +180,8 @@ def main(argv=None) -> int:
 
     summary = {
         "on_time": a.on_time, "late": a.late, "dup": a.dup, "stale": a.stale,
-        "late_by_ms": a.late_by_ms, "lead_ms": a.lead_ms, "clock_skew_ms": a.clock_skew_ms,
+        "late_by_ms": a.late_by_ms, "jitter_proxy": (
+            f"{a.jitter_delay_ms}±{a.jitter_ms} ms" if a.jitter_delay_ms > 0 else None), "lead_ms": a.lead_ms, "clock_skew_ms": a.clock_skew_ms,
         "sync_samples_answered": srv.syncs, "exec_csv_status_counts":
             {s: sum(v.count(s) for v in by_cmd.values()) for s in
              sorted({x for v in by_cmd.values() for x in v})},

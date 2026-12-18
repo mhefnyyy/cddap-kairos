@@ -45,14 +45,16 @@ def one_run(a: argparse.Namespace, run_idx: int) -> dict:
         # RHEL/CentOS/Fedora tcpdump drops to user "tcpdump" before writing,
         # which cannot write into a root-owned results dir: stay root
         stay_root = ["-Z", "root"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []
+        filt = f"udp port {a.port}" + (f" or udp port {a.server_port}"
+                                        if a.server_port != a.port else "")
         capture = subprocess.Popen(
-            ["tcpdump", "-i", a.capture_if, *stay_root, "-w", pcap, f"udp port {a.port}"],
+            ["tcpdump", "-i", a.capture_if, *stay_root, "-w", pcap, filt],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1.0)
 
     server_log = open(os.path.join(outdir, "server.log"), "w")
     server = subprocess.Popen(
-        [PY, "-m", "kairos.server", "--port", str(a.port), "--clients", str(a.clients),
+        [PY, "-m", "kairos.server", "--port", str(a.server_port), "--clients", str(a.clients),
          "--commands", str(a.commands), "--lead-ms", str(a.lead_ms),
          "--interval-ms", str(a.interval_ms), "--seed", str(seed),
          "--tolerance-ms", str(a.tolerance_ms), "--outdir", outdir],
@@ -108,10 +110,15 @@ def main():
     p.add_argument("--repeat", type=int, default=1, help="repeat the run N times")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--port", type=int, default=5600)
+    p.add_argument("--server-port", type=int, default=None,
+                   help="port the server binds (default: --port). Set it when an "
+                        "impairment proxy listens on --port, e.g. scripts/jitter_proxy.py")
     p.add_argument("--pcap", action="store_true", help="capture with tcpdump if available")
     p.add_argument("--capture-if", default="lo")
     p.add_argument("--results-root", default=os.path.join(HERE, "results"))
     a = p.parse_args()
+    if a.server_port is None:
+        a.server_port = a.port
 
     results = [one_run(a, i) for i in range(a.repeat)]
     maxes = [r["execution_divergence_ms"]["max"] for r in results
