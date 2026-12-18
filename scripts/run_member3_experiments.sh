@@ -38,21 +38,28 @@ trap clear_netem EXIT INT TERM
 echo "== KAIROS/1 Member 3 experiments, $STAMP =="
 # ---- preflight -------------------------------------------------------------
 if [ "$NO_NETEM" != 1 ]; then
-  [ "$(uname -s)" = Linux ] || { echo "ERROR: netem needs Linux (use a Linux VM)."; exit 1; }
+  [ "$(uname -s)" = Linux ] || { echo "ERROR: netem needs Linux. On a Mac use: bash scripts/run_in_docker.sh"; exit 1; }
   for t in tc tcpdump; do
     command -v $t >/dev/null || { echo "ERROR: '$t' missing. CentOS/Fedora: sudo dnf install -y iproute-tc tcpdump   Ubuntu: sudo apt install -y iproute2 tcpdump"; exit 1; }
   done
-  $SUDO -v || exit 1
-  if ! $SUDO modprobe sch_netem 2>/dev/null; then
-    echo "sch_netem kernel module missing, installing the extra kernel modules package"
-    if command -v dnf >/dev/null; then
-      $SUDO dnf install -y "kernel-modules-extra-$(uname -r)"
-    else
-      $SUDO apt-get install -y "linux-modules-extra-$(uname -r)"
-    fi
-    $SUDO modprobe sch_netem || { echo "ERROR: cannot load sch_netem. If dnf said the package"\
-" was not found, run: sudo dnf update -y kernel && sudo reboot, then re-run this script."; exit 1; }
+  if [ -n "$SUDO" ]; then $SUDO -v || exit 1; fi
+  netem_ok() {   # the real test: can we attach a netem qdisc to $IFACE?
+    $SUDO tc qdisc replace dev "$IFACE" root netem delay 0ms 2>/dev/null \
+      && $SUDO tc qdisc del dev "$IFACE" root 2>/dev/null
+  }
+  if ! netem_ok; then
+    $SUDO modprobe sch_netem 2>/dev/null || {
+      echo "sch_netem kernel module missing, installing the extra kernel modules package"
+      if command -v dnf >/dev/null; then
+        $SUDO dnf install -y "kernel-modules-extra-$(uname -r)"
+      elif command -v apt-get >/dev/null; then
+        $SUDO apt-get install -y "linux-modules-extra-$(uname -r)"
+      fi
+      $SUDO modprobe sch_netem 2>/dev/null; }
+    netem_ok || { echo "ERROR: netem not available on $IFACE. In Docker, start the container"\
+" with --cap-add NET_ADMIN. On CentOS: sudo dnf install -y kernel kernel-modules-extra && sudo reboot."; exit 1; }
   fi
+  echo "netem available on $IFACE"
 fi
 
 {
