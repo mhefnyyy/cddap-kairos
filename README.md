@@ -11,7 +11,7 @@ An end-to-end machine learning system on the City Hotel (H2) booking dataset (Ho
 | Clustering | none (booking segments) | K-Means, k = 2 | silhouette 0.669 (internal, 5,000-booking pool) |
 
 - **GitHub:** https://github.com/StockYoussef/cse382-hotel-booking-ml
-- **Submitted commit SHA:** _(fill in at submission)_
+
 
 ---
 
