@@ -71,6 +71,8 @@ class LateDropTests(unittest.TestCase):
                                hello_retries=1, duration_s=1, outdir=tmp, verbose=False)
         c = Client(a)
         c.node_id = 1
+        for _ in range(c.min_sync_samples):   # synchronisation is ready
+            c.filter.add(400, 0)
         sent = []
         c.send = lambda mtype, body, flags=0: (sent.append((mtype, body)) or (1, 0))
         past = now_us() - 50_000
@@ -78,13 +80,12 @@ class LateDropTests(unittest.TestCase):
                                body=(5, int(ActionCommand.BREACH), past, 500, 1)))
         self.assertEqual(sent[0][0], MsgType.ACTION_CONFIRM)
         self.assertEqual(sent[0][1][1], int(ConfirmStatus.LATE_DROPPED))
-        self.assertEqual(len(c.heap), 0)
+        self.assertEqual(c.scheduler.pending(), 0)
         # a duplicate command id is reported as DUPLICATE, not executed twice
         c.on_execute_at(Packet(MsgType.EXECUTE_AT, 0, 2, now_us(),
                                body=(5, int(ActionCommand.BREACH), now_us() + 10_000_000, 500, 1)))
         self.assertEqual(sent[1][1][1], int(ConfirmStatus.DUPLICATE))
-        c.running = False
-        c.sock.close()
+        c.shutdown()
 
 
 if __name__ == "__main__":
