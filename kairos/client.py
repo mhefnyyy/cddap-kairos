@@ -6,6 +6,8 @@ Responsibilities (Project 3, §1.1):
   * Clock sync        : periodic SYNC_REQ/SYNC_RESP; RTT + offset via the
                         four-timestamp method, smoothed by the RTT-Weighted
                         rolling Offset filter (RWO, original mechanism #1).
+                        All sync state lives in kairos/clock_sync.py
+                        (probe table, validation, readiness, session reset).
   * Deadline execution: buffers EXECUTE_AT and fires exactly when the
                         offset-corrected clock reaches the target.
   * Late handling     : an EXECUTE_AT whose deadline already passed is
@@ -21,12 +23,13 @@ import argparse
 import csv
 import os
 import socket
-import statistics
+import struct
 import sys
 import threading
 import time
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Optional, Tuple
 
+from .clock_sync import ClockSync, RWOFilter, SyncConfig  # RWOFilter re-exported
 from .packetlog import PacketLog
 from .protocol import (ActionCommand, ConfirmStatus, Flag, MsgType, Packet,
                        now_us)
@@ -59,46 +62,6 @@ def _action_name(a: int) -> str:
 sys.setswitchinterval(0.0005)
 
 
-# ---------------------------------------------------------------------------
-# Original mechanism #1: RTT-Weighted rolling Offset (RWO)
-# ---------------------------------------------------------------------------
-class RWOFilter:
-    """
-    Keeps the last `window` (rtt, offset) samples.  Samples whose RTT is an
-    outlier (> median + k * MAD) are ignored, the rest are averaged with
-    weight 1/RTT so that fast, symmetric round trips dominate the estimate.
-    """
-
-    def __init__(self, window: int = 8, k: float = 3.0, floor_us: int = 50):
-        self.window, self.k, self.floor = window, k, floor_us
-        self.samples: List[Tuple[int, int]] = []     # (rtt_us, offset_us)
-
-    def add(self, rtt_us: int, offset_us: int) -> int:
-        self.samples.append((rtt_us, offset_us))
-        if len(self.samples) > self.window:
-            self.samples.pop(0)
-        return self.estimate()
-
-    def estimate(self) -> int:
-        if not self.samples:
-            return 0
-        rtts = [r for r, _ in self.samples]
-        med = statistics.median(rtts)
-        mad = statistics.median([abs(r - med) for r in rtts]) or 1
-        keep = [(r, o) for r, o in self.samples if r <= med + self.k * mad]
-        if not keep:
-            keep = self.samples
-        wsum = sum(1.0 / max(r, self.floor) for r, _ in keep)
-        return int(round(sum(o / max(r, self.floor) for r, o in keep) / wsum))
-
-    def rtt_jitter_us(self) -> int:
-        rtts = [r for r, _ in self.samples]
-        return int(statistics.pstdev(rtts)) if len(rtts) >= 2 else 0
-
-    def n(self) -> int:
-        return len(self.samples)
-
-
 class Client:
     def __init__(self, a: argparse.Namespace):
         self.a = a
@@ -113,16 +76,18 @@ class Client:
         self.lead_min_ms = 300
         self.seq = 0
         self.sync_interval_ms = a.sync_interval_ms
-        self.filter = RWOFilter(window=a.window)
-        self.offset_us = 0                      # server_clock - local_clock
-        self.last_rtt_us = 0
-        self.pending: Dict[int, int] = {}        # seq of SYNC_REQ -> T1 (local)
         self.cv = threading.Condition()
         self.running = True
         self.csv_lock = threading.Lock()
         self.min_sync_samples = getattr(a, "min_sync_samples", None) or a.window
+        # Member 2: clock synchronization (estimate, validation, readiness)
+        self.sync = ClockSync(
+            SyncConfig(window=a.window,
+                       min_samples=max(1, min(self.min_sync_samples, a.window)),
+                       max_sample_age_us=int(getattr(a, "sync_max_age_ms", 1000.0) * 1000)),
+            clock=self.local_now)
         self.scheduler = SchedulerRunner(local_fn=self.local_now,
-                                         offset_fn=lambda: self.offset_us,
+                                         offset_fn=self.sync.offset_us,
                                          ready_fn=self.sync_ready,
                                          on_outcome=self.on_outcome,
                                          remember=65535)
@@ -133,10 +98,26 @@ class Client:
         self.sync_w = csv.writer(self.sync_csv)
         self.sync_w.writerow(["ts_local_us", "seq", "t1_us", "t2_us", "t3_us", "t4_us",
                               "rtt_us", "raw_offset_us", "filtered_offset_us",
-                              "window_n", "rtt_jitter_us"])
+                              "window_n", "rtt_jitter_us", "sync_state", "session",
+                              "sim_skew_us"])
         self.exec_csv = open(os.path.join(a.outdir, f"{a.name}_exec.csv"), "w", newline="")
         self.exec_w = csv.writer(self.exec_csv)
         self.exec_w.writerow(EXEC_CSV_COLUMNS)
+
+    # ---- sync state (read-only views of clock_sync.ClockSync) -------------------
+    @property
+    def offset_us(self) -> int:
+        """Filtered offset estimate: server_clock - local_clock."""
+        return self.sync.offset_us()
+
+    @property
+    def last_rtt_us(self) -> int:
+        return self.sync.last_rtt_us()
+
+    @property
+    def filter(self) -> RWOFilter:
+        """The RWO filter (tests and diagnostics only)."""
+        return self.sync.filter
 
     # ---- clocks -------------------------------------------------------------
     def local_now(self) -> int:
@@ -146,8 +127,11 @@ class Client:
     def log(self, msg: str):
         print(f"[{self.a.name:>6} +{(now_us() - self.t0) / 1e6:8.3f}s] {msg}", flush=True)
 
-    def send(self, mtype: MsgType, body: tuple, flags: int = 0) -> Tuple[int, int]:
-        """Returns (seq, send_time_us) — the exact T1 stamped into the header."""
+    def send(self, mtype: MsgType, body: tuple, flags: int = 0,
+             before_send: Optional[Callable[[int, int], None]] = None) -> Tuple[int, int]:
+        """Returns (seq, send_time_us) — the exact T1 stamped into the header.
+        `before_send(seq, t1)` runs after encoding but before sendto(), so a
+        sync probe is on record before its reply can possibly arrive."""
         with self.cv:
             self.seq = (self.seq + 1) & 0xFFFF
             if self.skew_us:
@@ -155,6 +139,8 @@ class Client:
             pkt = Packet(mtype, node_id=self.node_id or 0, seq=self.seq,
                          send_time_us=self.local_now(), flags=flags, body=body)
             raw = pkt.encode()
+            if before_send is not None:
+                before_send(pkt.seq, pkt.send_time_us)
             self.sock.sendto(raw, self.server)
             self.plog.log("TX", self.server, pkt, raw)
             return self.seq, pkt.send_time_us
@@ -164,7 +150,9 @@ class Client:
         return max(3.0, 5 * self.sync_interval_ms / 1000.0)
 
     def sync_ready(self) -> bool:
-        return (self.epoch is not None and self.filter.n() >= self.min_sync_samples
+        """Registered in a session, clock_sync READY (enough valid samples and the
+        newest younger than --sync-max-age-ms), and a reply within sync_timeout()."""
+        return (self.epoch is not None and self.sync.is_ready()
                 and time.monotonic() - self.last_sync_mono <= self.sync_timeout())
 
     def invalidate_session(self):
@@ -172,11 +160,8 @@ class Client:
         with self.cv:
             self.epoch = None
             self.node_id = None
-            self.pending.clear()
             self.scheduler.set_session(None)
-            self.filter = RWOFilter(window=self.a.window)
-            self.offset_us = 0
-            self.last_rtt_us = 0
+            self.sync.reset()             # samples, estimate and outstanding probes
             self.last_sync_mono = 0.0
             self.cv.notify_all()
 
@@ -205,6 +190,7 @@ class Client:
                         self.node_id, self.sync_interval_ms = node_id, interval
                         self.lead_min_ms, self.epoch = lead_min, epoch
                         self.last_sync_mono = time.monotonic()
+                        self.sync.set_session(epoch)   # new epoch -> fresh sync state
                         self.scheduler.set_session(epoch)
                         self.cv.notify_all()
                     self.log(f"WELCOME: node_id={self.node_id}, sync every "
@@ -221,43 +207,48 @@ class Client:
                     self.cv.wait(0.1)
                     continue
                 flags = Flag.SYNC_READY if self.sync_ready() else 0
-                # Register the outstanding request under the same lock as its response.
-                seq, t1 = self.send(MsgType.SYNC_REQ, (self.epoch,), flags=flags)
-                self.pending[seq] = t1
-                if len(self.pending) > 16:
-                    del self.pending[next(iter(self.pending))]
+                # The probe is recorded before sendto() (clock_sync probe table).
+                try:
+                    self.send(MsgType.SYNC_REQ, (self.epoch,), flags=flags,
+                              before_send=self.sync.register_probe)
+                except (OSError, ValueError) as e:   # socket/log closed during shutdown
+                    if not self.running:
+                        return
+                    self.log(f"SYNC_REQ not sent: {e}")
                 interval = self.sync_interval_ms / 1000.0
                 self.cv.wait_for(lambda: not self.running or self.epoch is None,
                                  timeout=interval)
 
-    def on_sync_resp(self, pkt: Packet):
-        with self.cv:
+    def on_sync_resp(self, pkt: Packet, t4: Optional[int] = None):
+        """t4 = local clock when the datagram was read (run() passes it, so
+        decoding, logging and lock waits are not counted as network delay)."""
+        if t4 is None:
             t4 = self.local_now()
+        with self.cv:
             t1_echo, t2, epoch = pkt.body
             if self.epoch is None or epoch != self.epoch:
                 self.plog.log("DROP", self.server, pkt, b"", note="epoch_mismatch")
                 return
             t3 = pkt.send_time_us
-            # match the echo to a probe we sent (protects against replays/garbage)
-            match = [s for s, t1 in self.pending.items() if t1 == t1_echo]
-            if not match:
-                self.plog.log("DROP", self.server, pkt, b"", note="unmatched_sync_resp")
-                return
-            del self.pending[match[0]]
-            rtt = (t4 - t1_echo) - (t3 - t2)
-            if rtt < 0 or t3 < t2:
-                self.plog.log("DROP", self.server, pkt, b"", note="invalid_sync_sample")
+            res = self.sync.on_response(t1_echo, t2, t3, t4)
+            if not res.accepted:
+                # unmatched / expired / negative_rtt / server_order / rtt_too_large
+                self.plog.log("DROP", self.server, pkt, b"", note=f"sync_{res.reason}")
+                if self.a.verbose:
+                    self.log(f"sync reply rejected: {res.reason}")
                 return
             self.last_sync_mono = time.monotonic()
-            raw_offset = ((t2 - t1_echo) + (t3 - t4)) // 2      # server - local
-            self.offset_us = self.filter.add(rtt, raw_offset)
-            self.last_rtt_us = rtt
-            self.sync_w.writerow([t4, pkt.seq, t1_echo, t2, t3, t4, rtt, raw_offset,
-                                  self.offset_us, self.filter.n(), self.filter.rtt_jitter_us()])
-            self.sync_csv.flush()
-            if self.a.verbose:
-                self.log(f"sync: rtt={rtt / 1000:.3f} ms raw_offset={raw_offset / 1000:+.3f} ms "
-                         f"filtered={self.offset_us / 1000:+.3f} ms")
+        with self.csv_lock:
+            if not self.sync_csv.closed:
+                self.sync_w.writerow([t4, pkt.seq, t1_echo, t2, t3, t4, res.rtt_us,
+                                      res.raw_offset_us, res.filtered_offset_us,
+                                      res.n_samples, res.rtt_jitter_us, res.state,
+                                      "" if res.session is None else res.session,
+                                      self.skew_us])
+                self.sync_csv.flush()
+        if self.a.verbose:
+            self.log(f"sync: rtt={res.rtt_us / 1000:.3f} ms raw_offset={res.raw_offset_us / 1000:+.3f} ms "
+                     f"filtered={res.filtered_offset_us / 1000:+.3f} ms [{res.state}]")
 
     # ---- DATA: EXECUTE_AT handling ---------------------------------------------
     def on_execute_at(self, pkt: Packet):
@@ -307,16 +298,20 @@ class Client:
             local_t, corr_t = c.arrival_local_us, c.arrival_local_us + c.offset_sched_us
         else:
             local_t = corr_t = 0
+        # rtt is uint32 and jitter uint16 on the wire: saturate, never crash
+        rtt = min(max(c.rtt_us, 0), 0xFFFFFFFF)
+        jitter = min(max(self.sync.rtt_jitter_us(), 0), 0xFFFF)
         with self.cv:
             if c.session != self.epoch:
                 return
             try:
                 self.send(MsgType.ACTION_CONFIRM,
                           (c.cmd_id, int(status), local_t, corr_t, c.offset_sched_us,
-                           min(max(c.rtt_us, 0), 0xFFFFFFFF),
-                           min(self.filter.rtt_jitter_us(), 65535), c.session))
+                           rtt, jitter, c.session))
             except OSError:
                 pass   # socket already closed during shutdown
+            except (struct.error, ValueError) as e:
+                self.log(f"cmd {c.cmd_id}: ACTION_CONFIRM not sent, encode error: {e}")
 
     # ---- main loop ---------------------------------------------------------------
     def run(self) -> int:
@@ -342,6 +337,7 @@ class Client:
                     raw, addr = self.sock.recvfrom(2048)
                 except socket.timeout:
                     continue
+                t_rx = self.local_now()   # T4 for a SYNC_RESP: stamped before decode/logging
                 try:
                     pkt = Packet.decode(raw)
                 except ValueError as e:
@@ -352,7 +348,7 @@ class Client:
                     continue
                 self.plog.log("RX", addr, pkt, raw)
                 if pkt.msg_type == MsgType.SYNC_RESP:
-                    self.on_sync_resp(pkt)
+                    self.on_sync_resp(pkt, t4=t_rx)
                 elif pkt.msg_type == MsgType.EXECUTE_AT:
                     self.on_execute_at(pkt)
                 elif pkt.msg_type == MsgType.BYE:
@@ -400,6 +396,8 @@ def main(argv=None):
                    help="simulated local clock offset (testing only)")
     p.add_argument("--min-sync-samples", type=int, default=None,
                    help="sync samples required (default: full filter window)")
+    p.add_argument("--sync-max-age-ms", type=float, default=1000.0,
+                   help="clock counts as STALE (not ready) without a valid sample this long")
     p.add_argument("--hello-retries", type=int, default=20)
     p.add_argument("--duration-s", type=float, default=120.0, help="safety stop")
     p.add_argument("--outdir", default="results/latest")

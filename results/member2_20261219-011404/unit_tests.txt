@@ -1,0 +1,11 @@
+[     t +   0.000s] cmd 5: DEADLINE MISS, arrived 50.021 ms late -> dropped
+[     t +   0.000s] cmd 5: DUPLICATE
+.......[     t +   0.000s] cmd 1: REJECTED_NOT_READY
+[     t +   0.001s] cmd 1: buffered BREACH, fires in 50.0 ms (offset +0.000 ms)
+[     t +   0.051s] cmd 1: *** BREACH EXECUTED *** (local 1797642845145151, server-time err +0.005 ms, overshoot 0.005 ms)
+........................[     r +   0.000s] cmd 1: *** BREACH EXECUTED *** (local 10000, server-time err +0.000 ms, overshoot 10.000 ms)
+...........................
+----------------------------------------------------------------------
+Ran 58 tests in 1.478s
+
+OK

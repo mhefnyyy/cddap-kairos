@@ -1,0 +1,10 @@
+date: 2026-12-19T01:21:21+0000
+uname: Linux 2af378493f07 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 GNU/Linux
+python: Python 3.12.16
+git:  0 dirty files
+tc: tc utility, iproute2-6.15.0, libbpf 1.5.0
+tcpdump: tcpdump version 4.99.5
+iface: lo  runs: 5  commands: 50  seed: 1  asym_runs: 2  no_netem: 0
+sync: window 8, min samples 4, stale after 1000 ms, sync interval 100 ms (client defaults)
+run directory: /tmp/work (results copied to the repo afterwards when run in Docker)
+netem randomness: kernel PRNG (not seeded by --seed; the seed controls skews and leads)

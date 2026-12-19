@@ -1,0 +1,23 @@
+{
+  "profile": "asymmetric_delay",
+  "seed": 2,
+  "skews_ms": [
+    0.0,
+    182.4,
+    179.1,
+    -177.4
+  ],
+  "commands": 50,
+  "lead_ms": 500,
+  "proxy": {
+    "up": 80,
+    "upj": 0,
+    "down": 50,
+    "downj": 0,
+    "loss": 0.0,
+    "corr": 0.0,
+    "tol": 15.0
+  },
+  "python": "3.12.16",
+  "platform": "linux"
+}

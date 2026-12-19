@@ -1,0 +1,19 @@
+[server +   0.000s] KAIROS/1 time authority listening on 0.0.0.0:5600 (seed=1, waiting for 4 clients)
+[server +   0.725s] HELLO from ('127.0.0.1', 48454) -> assigned node_id=1 (1/4 clients)
+[server +   0.739s] HELLO from ('127.0.0.1', 34914) -> assigned node_id=2 (2/4 clients)
+[server +   0.758s] HELLO from ('127.0.0.1', 36855) -> assigned node_id=3 (3/4 clients)
+[server +   0.852s] HELLO from ('127.0.0.1', 34808) -> assigned node_id=4 (4/4 clients)
+[server +   0.905s] all clients joined; warm-up 2.0s of clock sync
+[server +   2.925s] cmd 1: EXECUTE_AT broadcast, target in 500 ms
+[server +   3.484s] cmd 1: node 3 executed at target+0.008 ms (offset=-121.929 ms, rtt=138.133 ms)
+[server +   3.763s] cmd 1: node 1 executed at target+0.004 ms (offset=+13.679 ms, rtt=134.467 ms)
+[server +   3.776s] cmd 1: node 4 executed at target+0.011 ms (offset=-92.061 ms, rtt=136.354 ms)
+[server +   4.009s] cmd 2: EXECUTE_AT broadcast, target in 500 ms
+[server +   4.949s] cmd 3: EXECUTE_AT broadcast, target in 500 ms
+[server +   5.961s] cmd 4: EXECUTE_AT broadcast, target in 500 ms
+[server +   7.008s] cmd 5: EXECUTE_AT broadcast, target in 500 ms
+[server +   9.512s] ============================================================
+[server +   9.516s] commands=5 clients=4 misses=0
+[server +   9.522s] execution_divergence_ms  min=0.007 median=0.007 max=0.007
+[server +   9.526s] RESULT: FAIL (acceptance: divergence <= 15.0 ms, all confirms received)
+[server +   9.530s] outputs in /work/results/member2_20261219-005947/asymmetric_delay_proxy/asymmetric_delay/20261219-010005_seed1

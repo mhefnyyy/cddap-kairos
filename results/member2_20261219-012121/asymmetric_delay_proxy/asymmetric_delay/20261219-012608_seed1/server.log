@@ -1,0 +1,261 @@
+[server +   0.000s] KAIROS/1 time authority listening on 0.0.0.0:5600 (seed=1, waiting for 4 clients)
+[server +   0.601s] HELLO from ('127.0.0.1', 52416) -> assigned node_id=1 (1/4 clients)
+[server +   0.690s] HELLO from ('127.0.0.1', 45479) -> assigned node_id=2 (2/4 clients)
+[server +   0.798s] HELLO from ('127.0.0.1', 43776) -> assigned node_id=3 (3/4 clients)
+[server +   0.925s] HELLO from ('127.0.0.1', 40568) -> assigned node_id=4 (4/4 clients)
+[server +   0.975s] all clients joined; warm-up 2.0s of clock sync
+[server +   2.987s] cmd 1: EXECUTE_AT broadcast, target in 500 ms
+[server +   3.553s] cmd 1: node 2 executed at target+0.007 ms (offset=+161.332 ms, rtt=132.001 ms)
+[server +   3.553s] cmd 1: node 4 executed at target+0.006 ms (offset=-90.513 ms, rtt=131.206 ms)
+[server +   3.553s] cmd 1: node 3 executed at target+0.007 ms (offset=-123.905 ms, rtt=131.880 ms)
+[server +   3.553s] cmd 1: node 1 executed at target+0.006 ms (offset=+14.873 ms, rtt=131.177 ms)
+[server +   3.990s] cmd 2: EXECUTE_AT broadcast, target in 500 ms
+[server +   4.555s] cmd 2: node 2 executed at target+0.003 ms (offset=+161.502 ms, rtt=132.670 ms)
+[server +   4.555s] cmd 2: node 4 executed at target+0.004 ms (offset=-90.495 ms, rtt=132.080 ms)
+[server +   4.555s] cmd 2: node 3 executed at target+0.004 ms (offset=-124.007 ms, rtt=131.701 ms)
+[server +   4.555s] cmd 2: node 1 executed at target+0.003 ms (offset=+14.955 ms, rtt=131.402 ms)
+[server +   4.994s] cmd 3: EXECUTE_AT broadcast, target in 500 ms
+[server +   5.560s] cmd 3: node 4 executed at target+0.003 ms (offset=-90.340 ms, rtt=131.881 ms)
+[server +   5.560s] cmd 3: node 2 executed at target+0.003 ms (offset=+161.317 ms, rtt=132.041 ms)
+[server +   5.560s] cmd 3: node 1 executed at target+0.003 ms (offset=+14.966 ms, rtt=132.170 ms)
+[server +   5.560s] cmd 3: node 3 executed at target+0.004 ms (offset=-124.152 ms, rtt=132.821 ms)
+[server +   5.998s] cmd 4: EXECUTE_AT broadcast, target in 500 ms
+[server +   6.564s] cmd 4: node 4 executed at target+0.004 ms (offset=-90.295 ms, rtt=132.223 ms)
+[server +   6.564s] cmd 4: node 1 executed at target+0.004 ms (offset=+15.086 ms, rtt=131.764 ms)
+[server +   6.564s] cmd 4: node 3 executed at target+0.006 ms (offset=-123.905 ms, rtt=131.935 ms)
+[server +   6.564s] cmd 4: node 2 executed at target+0.003 ms (offset=+161.372 ms, rtt=132.289 ms)
+[server +   7.002s] cmd 5: EXECUTE_AT broadcast, target in 500 ms
+[server +   7.567s] cmd 5: node 3 executed at target+0.004 ms (offset=-123.911 ms, rtt=131.559 ms)
+[server +   7.567s] cmd 5: node 1 executed at target+0.003 ms (offset=+15.028 ms, rtt=131.759 ms)
+[server +   7.567s] cmd 5: node 2 executed at target+0.004 ms (offset=+161.290 ms, rtt=133.636 ms)
+[server +   7.568s] cmd 5: node 4 executed at target+0.005 ms (offset=-90.770 ms, rtt=131.901 ms)
+[server +   8.005s] cmd 6: EXECUTE_AT broadcast, target in 500 ms
+[server +   8.572s] cmd 6: node 3 executed at target+0.005 ms (offset=-124.058 ms, rtt=131.698 ms)
+[server +   8.572s] cmd 6: node 1 executed at target+0.004 ms (offset=+14.902 ms, rtt=131.362 ms)
+[server +   8.572s] cmd 6: node 2 executed at target+0.004 ms (offset=+161.144 ms, rtt=132.501 ms)
+[server +   8.573s] cmd 6: node 4 executed at target+0.003 ms (offset=-90.790 ms, rtt=133.403 ms)
+[server +   9.010s] cmd 7: EXECUTE_AT broadcast, target in 500 ms
+[server +   9.576s] cmd 7: node 2 executed at target+0.002 ms (offset=+161.387 ms, rtt=132.229 ms)
+[server +   9.576s] cmd 7: node 1 executed at target+0.002 ms (offset=+14.975 ms, rtt=131.999 ms)
+[server +   9.576s] cmd 7: node 3 executed at target+0.003 ms (offset=-124.045 ms, rtt=131.887 ms)
+[server +   9.576s] cmd 7: node 4 executed at target+0.002 ms (offset=-90.965 ms, rtt=132.924 ms)
+[server +  10.013s] cmd 8: EXECUTE_AT broadcast, target in 500 ms
+[server +  10.580s] cmd 8: node 2 executed at target+0.006 ms (offset=+161.450 ms, rtt=132.337 ms)
+[server +  10.581s] cmd 8: node 3 executed at target+0.005 ms (offset=-124.059 ms, rtt=131.496 ms)
+[server +  10.581s] cmd 8: node 1 executed at target+0.004 ms (offset=+14.927 ms, rtt=131.738 ms)
+[server +  10.581s] cmd 8: node 4 executed at target+0.004 ms (offset=-91.142 ms, rtt=132.876 ms)
+[server +  11.017s] cmd 9: EXECUTE_AT broadcast, target in 500 ms
+[server +  11.584s] cmd 9: node 2 executed at target+0.003 ms (offset=+161.399 ms, rtt=132.328 ms)
+[server +  11.584s] cmd 9: node 1 executed at target+0.002 ms (offset=+15.002 ms, rtt=131.582 ms)
+[server +  11.584s] cmd 9: node 3 executed at target+0.004 ms (offset=-124.012 ms, rtt=131.805 ms)
+[server +  11.584s] cmd 9: node 4 executed at target+0.003 ms (offset=-90.899 ms, rtt=133.158 ms)
+[server +  12.021s] cmd 10: EXECUTE_AT broadcast, target in 500 ms
+[server +  12.588s] cmd 10: node 2 executed at target+0.003 ms (offset=+161.577 ms, rtt=133.536 ms)
+[server +  12.588s] cmd 10: node 1 executed at target+0.002 ms (offset=+15.181 ms, rtt=131.692 ms)
+[server +  12.588s] cmd 10: node 3 executed at target+0.002 ms (offset=-123.824 ms, rtt=131.691 ms)
+[server +  12.588s] cmd 10: node 4 executed at target+0.003 ms (offset=-90.661 ms, rtt=133.562 ms)
+[server +  13.025s] cmd 11: EXECUTE_AT broadcast, target in 500 ms
+[server +  13.592s] cmd 11: node 3 executed at target+0.002 ms (offset=-123.994 ms, rtt=131.468 ms)
+[server +  13.592s] cmd 11: node 1 executed at target+0.002 ms (offset=+14.947 ms, rtt=131.518 ms)
+[server +  13.592s] cmd 11: node 2 executed at target+0.003 ms (offset=+161.081 ms, rtt=132.588 ms)
+[server +  13.592s] cmd 11: node 4 executed at target+0.004 ms (offset=-90.984 ms, rtt=132.844 ms)
+[server +  14.029s] cmd 12: EXECUTE_AT broadcast, target in 500 ms
+[server +  14.594s] cmd 12: node 3 executed at target+0.005 ms (offset=-123.843 ms, rtt=132.184 ms)
+[server +  14.594s] cmd 12: node 1 executed at target+0.005 ms (offset=+15.071 ms, rtt=132.222 ms)
+[server +  14.594s] cmd 12: node 2 executed at target+0.006 ms (offset=+161.207 ms, rtt=132.695 ms)
+[server +  14.594s] cmd 12: node 4 executed at target+0.003 ms (offset=-90.915 ms, rtt=133.121 ms)
+[server +  15.032s] cmd 13: EXECUTE_AT broadcast, target in 500 ms
+[server +  15.598s] cmd 13: node 1 executed at target+0.003 ms (offset=+15.015 ms, rtt=132.269 ms)
+[server +  15.598s] cmd 13: node 3 executed at target+0.004 ms (offset=-124.066 ms, rtt=132.205 ms)
+[server +  15.598s] cmd 13: node 2 executed at target+0.003 ms (offset=+161.194 ms, rtt=133.181 ms)
+[server +  15.599s] cmd 13: node 4 executed at target+0.005 ms (offset=-91.204 ms, rtt=133.372 ms)
+[server +  16.036s] cmd 14: EXECUTE_AT broadcast, target in 500 ms
+[server +  16.602s] cmd 14: node 1 executed at target+0.003 ms (offset=+14.965 ms, rtt=133.268 ms)
+[server +  16.602s] cmd 14: node 3 executed at target+0.003 ms (offset=-124.156 ms, rtt=133.066 ms)
+[server +  16.602s] cmd 14: node 2 executed at target+0.028 ms (offset=+161.117 ms, rtt=133.271 ms)
+[server +  16.603s] cmd 14: node 4 executed at target+0.002 ms (offset=-90.725 ms, rtt=133.381 ms)
+[server +  17.041s] cmd 15: EXECUTE_AT broadcast, target in 500 ms
+[server +  17.606s] cmd 15: node 3 executed at target+0.003 ms (offset=-123.709 ms, rtt=131.914 ms)
+[server +  17.606s] cmd 15: node 1 executed at target+0.003 ms (offset=+15.150 ms, rtt=131.946 ms)
+[server +  17.607s] cmd 15: node 2 executed at target+0.002 ms (offset=+161.198 ms, rtt=133.069 ms)
+[server +  17.607s] cmd 15: node 4 executed at target+0.002 ms (offset=-90.694 ms, rtt=132.283 ms)
+[server +  18.046s] cmd 16: EXECUTE_AT broadcast, target in 500 ms
+[server +  18.612s] cmd 16: node 4 executed at target+0.003 ms (offset=-90.471 ms, rtt=132.545 ms)
+[server +  18.612s] cmd 16: node 1 executed at target+0.003 ms (offset=+14.953 ms, rtt=132.435 ms)
+[server +  18.612s] cmd 16: node 3 executed at target+0.003 ms (offset=-124.056 ms, rtt=132.538 ms)
+[server +  18.612s] cmd 16: node 2 executed at target+0.003 ms (offset=+161.149 ms, rtt=133.352 ms)
+[server +  19.050s] cmd 17: EXECUTE_AT broadcast, target in 500 ms
+[server +  19.615s] cmd 17: node 3 executed at target+0.003 ms (offset=-123.852 ms, rtt=131.210 ms)
+[server +  19.615s] cmd 17: node 1 executed at target+0.003 ms (offset=+14.994 ms, rtt=131.509 ms)
+[server +  19.615s] cmd 17: node 2 executed at target+0.003 ms (offset=+161.004 ms, rtt=131.850 ms)
+[server +  19.615s] cmd 17: node 4 executed at target+0.003 ms (offset=-90.836 ms, rtt=132.972 ms)
+[server +  20.054s] cmd 18: EXECUTE_AT broadcast, target in 500 ms
+[server +  20.620s] cmd 18: node 3 executed at target+0.003 ms (offset=-123.914 ms, rtt=131.801 ms)
+[server +  20.620s] cmd 18: node 4 executed at target+0.003 ms (offset=-90.430 ms, rtt=132.316 ms)
+[server +  20.620s] cmd 18: node 1 executed at target+0.004 ms (offset=+14.997 ms, rtt=131.667 ms)
+[server +  20.620s] cmd 18: node 2 executed at target+0.006 ms (offset=+161.166 ms, rtt=132.078 ms)
+[server +  21.057s] cmd 19: EXECUTE_AT broadcast, target in 500 ms
+[server +  21.623s] cmd 19: node 4 executed at target+0.004 ms (offset=-90.317 ms, rtt=131.976 ms)
+[server +  21.623s] cmd 19: node 1 executed at target+0.004 ms (offset=+15.074 ms, rtt=131.404 ms)
+[server +  21.624s] cmd 19: node 3 executed at target+0.003 ms (offset=-124.025 ms, rtt=131.769 ms)
+[server +  21.624s] cmd 19: node 2 executed at target+0.005 ms (offset=+161.204 ms, rtt=131.416 ms)
+[server +  22.061s] cmd 20: EXECUTE_AT broadcast, target in 500 ms
+[server +  22.629s] cmd 20: node 4 executed at target+0.004 ms (offset=-90.556 ms, rtt=131.810 ms)
+[server +  22.629s] cmd 20: node 1 executed at target+0.016 ms (offset=+14.831 ms, rtt=131.541 ms)
+[server +  22.629s] cmd 20: node 3 executed at target+0.003 ms (offset=-124.215 ms, rtt=131.726 ms)
+[server +  22.629s] cmd 20: node 2 executed at target+0.064 ms (offset=+161.080 ms, rtt=131.022 ms)
+[server +  23.064s] cmd 21: EXECUTE_AT broadcast, target in 500 ms
+[server +  23.630s] cmd 21: node 1 executed at target+0.004 ms (offset=+15.115 ms, rtt=131.501 ms)
+[server +  23.630s] cmd 21: node 3 executed at target+0.004 ms (offset=-123.926 ms, rtt=131.219 ms)
+[server +  23.630s] cmd 21: node 4 executed at target+0.004 ms (offset=-90.778 ms, rtt=131.256 ms)
+[server +  23.630s] cmd 21: node 2 executed at target+0.003 ms (offset=+160.885 ms, rtt=133.135 ms)
+[server +  24.068s] cmd 22: EXECUTE_AT broadcast, target in 500 ms
+[server +  24.634s] cmd 22: node 3 executed at target+0.004 ms (offset=-124.004 ms, rtt=131.868 ms)
+[server +  24.634s] cmd 22: node 1 executed at target+0.003 ms (offset=+14.935 ms, rtt=131.895 ms)
+[server +  24.634s] cmd 22: node 4 executed at target+0.006 ms (offset=-90.693 ms, rtt=133.697 ms)
+[server +  24.634s] cmd 22: node 2 executed at target+0.003 ms (offset=+160.866 ms, rtt=131.973 ms)
+[server +  25.075s] cmd 23: EXECUTE_AT broadcast, target in 500 ms
+[server +  25.641s] cmd 23: node 4 executed at target+0.005 ms (offset=-89.965 ms, rtt=133.923 ms)
+[server +  25.641s] cmd 23: node 3 executed at target+0.007 ms (offset=-123.850 ms, rtt=132.184 ms)
+[server +  25.641s] cmd 23: node 2 executed at target+0.008 ms (offset=+161.394 ms, rtt=132.409 ms)
+[server +  25.641s] cmd 23: node 1 executed at target+0.005 ms (offset=+15.056 ms, rtt=132.159 ms)
+[server +  26.079s] cmd 24: EXECUTE_AT broadcast, target in 500 ms
+[server +  26.645s] cmd 24: node 4 executed at target+0.003 ms (offset=-90.017 ms, rtt=131.987 ms)
+[server +  26.645s] cmd 24: node 3 executed at target+0.002 ms (offset=-123.871 ms, rtt=132.130 ms)
+[server +  26.645s] cmd 24: node 1 executed at target+0.003 ms (offset=+15.034 ms, rtt=132.257 ms)
+[server +  26.645s] cmd 24: node 2 executed at target+0.003 ms (offset=+161.328 ms, rtt=132.385 ms)
+[server +  27.083s] cmd 25: EXECUTE_AT broadcast, target in 500 ms
+[server +  27.649s] cmd 25: node 4 executed at target+0.004 ms (offset=-90.198 ms, rtt=132.211 ms)
+[server +  27.649s] cmd 25: node 3 executed at target+0.004 ms (offset=-123.940 ms, rtt=132.942 ms)
+[server +  27.649s] cmd 25: node 1 executed at target+0.005 ms (offset=+15.019 ms, rtt=132.873 ms)
+[server +  27.649s] cmd 25: node 2 executed at target+0.004 ms (offset=+161.208 ms, rtt=132.273 ms)
+[server +  28.086s] cmd 26: EXECUTE_AT broadcast, target in 500 ms
+[server +  28.652s] cmd 26: node 3 executed at target+0.002 ms (offset=-124.009 ms, rtt=131.686 ms)
+[server +  28.652s] cmd 26: node 1 executed at target+0.001 ms (offset=+14.958 ms, rtt=132.838 ms)
+[server +  28.652s] cmd 26: node 2 executed at target+0.002 ms (offset=+161.234 ms, rtt=132.502 ms)
+[server +  28.652s] cmd 26: node 4 executed at target+0.003 ms (offset=-90.589 ms, rtt=132.190 ms)
+[server +  29.091s] cmd 27: EXECUTE_AT broadcast, target in 500 ms
+[server +  29.657s] cmd 27: node 3 executed at target+0.004 ms (offset=-123.690 ms, rtt=132.590 ms)
+[server +  29.657s] cmd 27: node 1 executed at target+0.004 ms (offset=+15.206 ms, rtt=132.518 ms)
+[server +  29.657s] cmd 27: node 2 executed at target+0.004 ms (offset=+161.483 ms, rtt=132.558 ms)
+[server +  29.657s] cmd 27: node 4 executed at target+0.004 ms (offset=-90.618 ms, rtt=132.554 ms)
+[server +  30.096s] cmd 28: EXECUTE_AT broadcast, target in 500 ms
+[server +  30.662s] cmd 28: node 4 executed at target+0.005 ms (offset=-90.325 ms, rtt=131.929 ms)
+[server +  30.662s] cmd 28: node 3 executed at target+0.004 ms (offset=-124.025 ms, rtt=132.507 ms)
+[server +  30.662s] cmd 28: node 1 executed at target+0.005 ms (offset=+14.914 ms, rtt=132.648 ms)
+[server +  30.662s] cmd 28: node 2 executed at target+0.004 ms (offset=+161.195 ms, rtt=132.630 ms)
+[server +  31.103s] cmd 29: EXECUTE_AT broadcast, target in 500 ms
+[server +  31.669s] cmd 29: node 3 executed at target+0.003 ms (offset=-123.946 ms, rtt=132.597 ms)
+[server +  31.669s] cmd 29: node 2 executed at target+0.004 ms (offset=+161.331 ms, rtt=132.620 ms)
+[server +  31.669s] cmd 29: node 4 executed at target+0.003 ms (offset=-90.455 ms, rtt=133.236 ms)
+[server +  31.669s] cmd 29: node 1 executed at target+0.005 ms (offset=+14.928 ms, rtt=132.819 ms)
+[server +  32.105s] cmd 30: EXECUTE_AT broadcast, target in 500 ms
+[server +  32.670s] cmd 30: node 4 executed at target+0.004 ms (offset=-90.107 ms, rtt=133.977 ms)
+[server +  32.670s] cmd 30: node 2 executed at target+0.003 ms (offset=+161.595 ms, rtt=132.153 ms)
+[server +  32.670s] cmd 30: node 1 executed at target+0.003 ms (offset=+15.245 ms, rtt=132.172 ms)
+[server +  32.670s] cmd 30: node 3 executed at target+0.004 ms (offset=-123.781 ms, rtt=132.341 ms)
+[server +  33.111s] cmd 31: EXECUTE_AT broadcast, target in 500 ms
+[server +  33.676s] cmd 31: node 4 executed at target+0.005 ms (offset=-90.111 ms, rtt=132.539 ms)
+[server +  33.678s] cmd 31: node 3 executed at target+0.005 ms (offset=-123.982 ms, rtt=133.468 ms)
+[server +  33.678s] cmd 31: node 2 executed at target+0.005 ms (offset=+161.299 ms, rtt=133.287 ms)
+[server +  33.678s] cmd 31: node 1 executed at target+0.005 ms (offset=+15.024 ms, rtt=133.439 ms)
+[server +  34.116s] cmd 32: EXECUTE_AT broadcast, target in 500 ms
+[server +  34.682s] cmd 32: node 1 executed at target+0.004 ms (offset=+15.461 ms, rtt=132.833 ms)
+[server +  34.682s] cmd 32: node 3 executed at target+0.006 ms (offset=-123.637 ms, rtt=133.048 ms)
+[server +  34.682s] cmd 32: node 2 executed at target+0.005 ms (offset=+161.570 ms, rtt=133.019 ms)
+[server +  34.682s] cmd 32: node 4 executed at target+0.004 ms (offset=-90.577 ms, rtt=134.308 ms)
+[server +  35.119s] cmd 33: EXECUTE_AT broadcast, target in 500 ms
+[server +  35.684s] cmd 33: node 3 executed at target+0.003 ms (offset=-123.600 ms, rtt=133.156 ms)
+[server +  35.684s] cmd 33: node 2 executed at target+0.003 ms (offset=+161.684 ms, rtt=133.364 ms)
+[server +  35.684s] cmd 33: node 1 executed at target+0.003 ms (offset=+15.271 ms, rtt=133.169 ms)
+[server +  35.684s] cmd 33: node 4 executed at target+0.004 ms (offset=-90.766 ms, rtt=132.302 ms)
+[server +  36.124s] cmd 34: EXECUTE_AT broadcast, target in 500 ms
+[server +  36.690s] cmd 34: node 2 executed at target+0.003 ms (offset=+161.592 ms, rtt=132.645 ms)
+[server +  36.690s] cmd 34: node 3 executed at target+0.003 ms (offset=-123.751 ms, rtt=132.654 ms)
+[server +  36.690s] cmd 34: node 1 executed at target+0.002 ms (offset=+15.247 ms, rtt=132.662 ms)
+[server +  36.690s] cmd 34: node 4 executed at target+0.003 ms (offset=-90.607 ms, rtt=131.960 ms)
+[server +  37.128s] cmd 35: EXECUTE_AT broadcast, target in 500 ms
+[server +  37.694s] cmd 35: node 1 executed at target+0.003 ms (offset=+15.176 ms, rtt=132.375 ms)
+[server +  37.694s] cmd 35: node 3 executed at target+0.002 ms (offset=-123.881 ms, rtt=132.244 ms)
+[server +  37.694s] cmd 35: node 2 executed at target+0.003 ms (offset=+161.389 ms, rtt=132.264 ms)
+[server +  37.695s] cmd 35: node 4 executed at target+0.003 ms (offset=-90.756 ms, rtt=132.983 ms)
+[server +  38.134s] cmd 36: EXECUTE_AT broadcast, target in 500 ms
+[server +  38.701s] cmd 36: node 4 executed at target+0.005 ms (offset=-90.237 ms, rtt=132.348 ms)
+[server +  38.701s] cmd 36: node 1 executed at target+0.006 ms (offset=+15.204 ms, rtt=133.736 ms)
+[server +  38.701s] cmd 36: node 2 executed at target+0.006 ms (offset=+161.438 ms, rtt=133.550 ms)
+[server +  38.701s] cmd 36: node 3 executed at target+0.006 ms (offset=-123.936 ms, rtt=133.365 ms)
+[server +  39.138s] cmd 37: EXECUTE_AT broadcast, target in 500 ms
+[server +  39.705s] cmd 37: node 3 executed at target+0.002 ms (offset=-123.684 ms, rtt=132.814 ms)
+[server +  39.705s] cmd 37: node 1 executed at target+0.003 ms (offset=+15.306 ms, rtt=132.763 ms)
+[server +  39.705s] cmd 37: node 2 executed at target+0.003 ms (offset=+161.444 ms, rtt=132.903 ms)
+[server +  39.705s] cmd 37: node 4 executed at target+0.003 ms (offset=-90.621 ms, rtt=132.315 ms)
+[server +  40.141s] cmd 38: EXECUTE_AT broadcast, target in 500 ms
+[server +  40.707s] cmd 38: node 1 executed at target+0.004 ms (offset=+15.293 ms, rtt=132.819 ms)
+[server +  40.708s] cmd 38: node 2 executed at target+0.004 ms (offset=+161.564 ms, rtt=133.037 ms)
+[server +  40.708s] cmd 38: node 3 executed at target+0.004 ms (offset=-123.735 ms, rtt=132.810 ms)
+[server +  40.708s] cmd 38: node 4 executed at target+0.006 ms (offset=-90.452 ms, rtt=134.171 ms)
+[server +  41.148s] cmd 39: EXECUTE_AT broadcast, target in 500 ms
+[server +  41.715s] cmd 39: node 1 executed at target+0.003 ms (offset=+15.326 ms, rtt=131.612 ms)
+[server +  41.715s] cmd 39: node 3 executed at target+0.004 ms (offset=-123.733 ms, rtt=131.875 ms)
+[server +  41.715s] cmd 39: node 4 executed at target+0.004 ms (offset=-90.248 ms, rtt=132.856 ms)
+[server +  41.715s] cmd 39: node 2 executed at target+0.003 ms (offset=+161.485 ms, rtt=131.628 ms)
+[server +  42.151s] cmd 40: EXECUTE_AT broadcast, target in 500 ms
+[server +  42.716s] cmd 40: node 4 executed at target+0.003 ms (offset=-89.864 ms, rtt=131.862 ms)
+[server +  42.716s] cmd 40: node 2 executed at target+0.004 ms (offset=+161.405 ms, rtt=132.840 ms)
+[server +  42.716s] cmd 40: node 3 executed at target+0.002 ms (offset=-123.953 ms, rtt=132.831 ms)
+[server +  42.716s] cmd 40: node 1 executed at target+0.002 ms (offset=+15.081 ms, rtt=132.779 ms)
+[server +  43.153s] cmd 41: EXECUTE_AT broadcast, target in 500 ms
+[server +  43.720s] cmd 41: node 2 executed at target+0.009 ms (offset=+161.286 ms, rtt=132.863 ms)
+[server +  43.720s] cmd 41: node 1 executed at target+0.005 ms (offset=+14.978 ms, rtt=133.013 ms)
+[server +  43.720s] cmd 41: node 3 executed at target+0.005 ms (offset=-124.080 ms, rtt=133.209 ms)
+[server +  43.720s] cmd 41: node 4 executed at target+0.004 ms (offset=-90.641 ms, rtt=132.471 ms)
+[server +  44.158s] cmd 42: EXECUTE_AT broadcast, target in 500 ms
+[server +  44.723s] cmd 42: node 2 executed at target+0.004 ms (offset=+161.609 ms, rtt=132.780 ms)
+[server +  44.723s] cmd 42: node 3 executed at target+0.005 ms (offset=-123.776 ms, rtt=132.581 ms)
+[server +  44.724s] cmd 42: node 1 executed at target+0.003 ms (offset=+15.127 ms, rtt=132.582 ms)
+[server +  44.724s] cmd 42: node 4 executed at target+0.003 ms (offset=-90.531 ms, rtt=133.966 ms)
+[server +  45.165s] cmd 43: EXECUTE_AT broadcast, target in 500 ms
+[server +  45.730s] cmd 43: node 1 executed at target+0.003 ms (offset=+15.313 ms, rtt=132.100 ms)
+[server +  45.730s] cmd 43: node 3 executed at target+0.003 ms (offset=-123.725 ms, rtt=132.116 ms)
+[server +  45.730s] cmd 43: node 2 executed at target+0.004 ms (offset=+161.557 ms, rtt=132.303 ms)
+[server +  45.730s] cmd 43: node 4 executed at target+0.003 ms (offset=-90.603 ms, rtt=133.985 ms)
+[server +  46.167s] cmd 44: EXECUTE_AT broadcast, target in 500 ms
+[server +  46.733s] cmd 44: node 4 executed at target+0.004 ms (offset=-90.180 ms, rtt=132.164 ms)
+[server +  46.733s] cmd 44: node 3 executed at target+0.004 ms (offset=-123.836 ms, rtt=133.175 ms)
+[server +  46.733s] cmd 44: node 1 executed at target+0.004 ms (offset=+15.116 ms, rtt=133.242 ms)
+[server +  46.733s] cmd 44: node 2 executed at target+0.005 ms (offset=+161.311 ms, rtt=133.210 ms)
+[server +  47.172s] cmd 45: EXECUTE_AT broadcast, target in 500 ms
+[server +  47.737s] cmd 45: node 3 executed at target+0.003 ms (offset=-123.802 ms, rtt=132.512 ms)
+[server +  47.737s] cmd 45: node 2 executed at target+0.003 ms (offset=+161.371 ms, rtt=132.471 ms)
+[server +  47.738s] cmd 45: node 1 executed at target+0.003 ms (offset=+15.081 ms, rtt=132.557 ms)
+[server +  47.739s] cmd 45: node 4 executed at target+0.004 ms (offset=-90.667 ms, rtt=131.911 ms)
+[server +  48.176s] cmd 46: EXECUTE_AT broadcast, target in 500 ms
+[server +  48.742s] cmd 46: node 4 executed at target+0.003 ms (offset=-90.494 ms, rtt=132.047 ms)
+[server +  48.742s] cmd 46: node 2 executed at target+0.002 ms (offset=+161.231 ms, rtt=132.536 ms)
+[server +  48.742s] cmd 46: node 3 executed at target+0.003 ms (offset=-124.121 ms, rtt=132.621 ms)
+[server +  48.742s] cmd 46: node 1 executed at target+0.004 ms (offset=+14.832 ms, rtt=132.749 ms)
+[server +  49.180s] cmd 47: EXECUTE_AT broadcast, target in 500 ms
+[server +  49.747s] cmd 47: node 4 executed at target+0.002 ms (offset=-90.323 ms, rtt=131.673 ms)
+[server +  49.747s] cmd 47: node 2 executed at target+0.004 ms (offset=+161.287 ms, rtt=133.492 ms)
+[server +  49.747s] cmd 47: node 1 executed at target+0.004 ms (offset=+14.968 ms, rtt=133.471 ms)
+[server +  49.747s] cmd 47: node 3 executed at target+0.003 ms (offset=-124.078 ms, rtt=133.312 ms)
+[server +  50.184s] cmd 48: EXECUTE_AT broadcast, target in 500 ms
+[server +  50.751s] cmd 48: node 3 executed at target+0.003 ms (offset=-123.705 ms, rtt=131.574 ms)
+[server +  50.751s] cmd 48: node 1 executed at target+0.004 ms (offset=+15.284 ms, rtt=131.840 ms)
+[server +  50.751s] cmd 48: node 2 executed at target+0.004 ms (offset=+161.352 ms, rtt=131.614 ms)
+[server +  50.751s] cmd 48: node 4 executed at target+0.003 ms (offset=-90.636 ms, rtt=132.009 ms)
+[server +  51.188s] cmd 49: EXECUTE_AT broadcast, target in 500 ms
+[server +  51.754s] cmd 49: node 3 executed at target+0.004 ms (offset=-123.314 ms, rtt=134.804 ms)
+[server +  51.754s] cmd 49: node 1 executed at target+0.004 ms (offset=+15.648 ms, rtt=134.741 ms)
+[server +  51.754s] cmd 49: node 2 executed at target+0.005 ms (offset=+161.832 ms, rtt=134.806 ms)
+[server +  51.754s] cmd 49: node 4 executed at target+0.002 ms (offset=-90.785 ms, rtt=132.843 ms)
+[server +  52.193s] cmd 50: EXECUTE_AT broadcast, target in 500 ms
+[server +  52.759s] cmd 50: node 2 executed at target+0.005 ms (offset=+162.197 ms, rtt=133.993 ms)
+[server +  52.759s] cmd 50: node 3 executed at target+0.003 ms (offset=-123.101 ms, rtt=134.084 ms)
+[server +  52.759s] cmd 50: node 1 executed at target+0.003 ms (offset=+15.767 ms, rtt=134.106 ms)
+[server +  52.760s] cmd 50: node 4 executed at target+0.004 ms (offset=-90.568 ms, rtt=132.353 ms)
+[server +  54.706s] ============================================================
+[server +  54.706s] commands=50 clients=4 misses=0
+[server +  54.706s] execution_divergence_ms  min=0.000 median=0.002 max=0.061
+[server +  54.706s] RESULT: PASS (acceptance: divergence <= 15.0 ms, all confirms received)
+[server +  54.706s] outputs in /tmp/work/results/member2_20261219-012121/asymmetric_delay_proxy/asymmetric_delay/20261219-012608_seed1

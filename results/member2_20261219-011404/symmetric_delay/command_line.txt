@@ -1,0 +1,1 @@
++ run_baseline.py --clients 4 --commands 5 --repeat 1 --seed 1 --lead-ms 500 --tolerance-ms 15 --pcap --capture-if lo --results-root /tmp/work/results/member2_20261219-011404/symmetric_delay
