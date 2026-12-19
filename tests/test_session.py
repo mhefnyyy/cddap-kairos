@@ -202,6 +202,7 @@ class ClientSessionTests(unittest.TestCase):
             self.addCleanup(obj.close)
         self.c.node_id = 1
         self.c.epoch = 100
+        self.c.scheduler.set_session(100)
         for _ in range(8):
             self.c.filter.add(400, 0)
         self.c.last_sync_mono = time.monotonic()
@@ -213,31 +214,30 @@ class ClientSessionTests(unittest.TestCase):
 
     def test_wrong_epoch_command_not_buffered(self):
         self.c.on_execute_at(self.execute_packet(epoch=99))
-        self.assertEqual(self.c.heap, [])
-        self.assertEqual(self.c.known_cmds, set())
+        self.assertEqual(self.c.scheduler.pending(), 0)
+        self.assertNotIn((100, 1), self.c.scheduler.core._seen)
         self.c.send.assert_not_called()
 
     def test_stale_sync_command_not_buffered(self):
         self.c.last_sync_mono -= self.c.sync_timeout() + 1
         self.c.on_execute_at(self.execute_packet())
-        self.assertEqual(self.c.heap, [])
+        self.assertEqual(self.c.scheduler.pending(), 0)
         self.c.send.assert_not_called()
 
     def test_session_reset_discards_pending_work(self):
         self.c.on_execute_at(self.execute_packet())
         self.c.pending[3] = 123
-        self.assertEqual(len(self.c.heap), 1)
+        self.assertEqual(self.c.scheduler.pending(), 1)
         self.c.invalidate_session()
         self.assertIsNone(self.c.epoch)
-        self.assertEqual(self.c.heap, [])
+        self.assertEqual(self.c.scheduler.pending(), 0)
         self.assertEqual(self.c.pending, {})
         self.assertEqual(self.c.filter.n(), 0)
         self.assertFalse(self.c.sync_ready())
-        self.assertEqual(self.c.previous_identity, (100, 1))
-        self.assertEqual(self.c.session_generation, 1)
+        self.assertIsNone(self.c.scheduler.core.session)
 
     def test_old_welcome_wrong_peer_and_new_session(self):
-        self.c.known_cmds.add(1)
+        self.c.on_execute_at(self.execute_packet())
         self.c.invalidate_session()
         old = Packet(MsgType.WELCOME, 0, 1, body=(1, 100, 300, 100, 122))
         new = Packet(MsgType.WELCOME, 0, 2, body=(1, 100, 300, 101, 123))
@@ -248,21 +248,26 @@ class ClientSessionTests(unittest.TestCase):
         ]):
             self.assertTrue(self.c.register())
         self.assertEqual(self.c.epoch, 101)
-        self.assertEqual(self.c.known_cmds, set())
+        self.assertEqual(self.c.scheduler.core.session, 101)
+        self.assertNotIn((101, 1), self.c.scheduler.core._seen)
         self.assertFalse(self.c.sync_ready())
+        for _ in range(self.c.min_sync_samples):
+            self.c.filter.add(400, 0)
+        self.c.on_execute_at(self.execute_packet(epoch=101))
+        self.assertEqual(self.c.scheduler.pending(), 1)
 
     def test_same_session_reconnect_preserves_duplicate_history(self):
-        self.c.known_cmds.add(1)
+        self.c.on_execute_at(self.execute_packet())
         self.c.invalidate_session()
         welcome = Packet(MsgType.WELCOME, 0, 1,
                          body=(1, 100, 300, 100, 123))
         with patch.object(self.c.sock.__class__, "recvfrom",
                           return_value=(welcome.encode(), self.c.server)):
             self.assertTrue(self.c.register())
-        self.assertEqual(self.c.known_cmds, {1})
+        self.assertIn((100, 1), self.c.scheduler.core._seen)
 
     def test_same_epoch_reconnect_with_new_node_preserves_history(self):
-        self.c.known_cmds.add(1)
+        self.c.on_execute_at(self.execute_packet())
         self.c.invalidate_session()
         welcome = Packet(MsgType.WELCOME, 0, 1,
                          body=(2, 100, 300, 100, 123))
@@ -270,7 +275,7 @@ class ClientSessionTests(unittest.TestCase):
                           return_value=(welcome.encode(), self.c.server)):
             self.assertTrue(self.c.register())
         self.assertEqual(self.c.node_id, 2)
-        self.assertEqual(self.c.known_cmds, {1})
+        self.assertIn((100, 1), self.c.scheduler.core._seen)
 
     def test_stale_sync_response_cannot_change_estimate(self):
         self.c.pending[1] = 123
@@ -283,6 +288,6 @@ class ClientSessionTests(unittest.TestCase):
         pkt = self.execute_packet()
         self.c.on_execute_at(pkt)
         self.c.on_execute_at(pkt)
-        self.assertEqual(len(self.c.heap), 1)
+        self.assertEqual(self.c.scheduler.pending(), 1)
         self.assertEqual(self.c.send.call_args.args[0], MsgType.ACTION_CONFIRM)
         self.assertEqual(self.c.send.call_args.args[1][1], ConfirmStatus.DUPLICATE)

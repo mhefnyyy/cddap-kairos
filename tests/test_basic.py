@@ -79,6 +79,7 @@ class LateDropTests(unittest.TestCase):
         self.addCleanup(c.sock.close)
         c.node_id = 1
         c.epoch = 1
+        c.scheduler.set_session(1)
         for _ in range(c.filter.window):
             c.filter.add(400, 0)
         c.last_sync_mono = time.monotonic()
@@ -90,7 +91,7 @@ class LateDropTests(unittest.TestCase):
         self.assertEqual(sent[0][0], MsgType.ACTION_CONFIRM)
         self.assertEqual(sent[0][1][1], int(ConfirmStatus.LATE_DROPPED))
         self.assertEqual(sent[0][1][-1], 1)
-        self.assertEqual(len(c.heap), 0)
+        self.assertEqual(c.scheduler.pending(), 0)
         # a duplicate command id is reported as DUPLICATE, not executed twice
         c.on_execute_at(Packet(MsgType.EXECUTE_AT, 0, 2, now_us(),
                                body=(5, int(ActionCommand.BREACH), now_us() + 10_000_000, 500, 1)))

@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import struct
 import time
+import sys
+import ctypes
 from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Optional
@@ -90,8 +92,19 @@ BODY_FMT = {
 }
 
 
+if sys.platform == "win32":
+    _precise_time = ctypes.windll.kernel32.GetSystemTimePreciseAsFileTime
+    _precise_time.argtypes = [ctypes.POINTER(ctypes.c_uint64)]
+    _precise_time.restype = None
+
+
 def now_us() -> int:
-    """Wall-clock microseconds since the Unix epoch (the protocol's timestamp unit)."""
+    """High-resolution wall-clock microseconds since the Unix epoch."""
+    if sys.platform == "win32":
+        ticks = ctypes.c_uint64()
+        _precise_time(ctypes.byref(ticks))
+        return (ticks.value - 116444736000000000) // 10
+
     return time.time_ns() // 1000
 
 

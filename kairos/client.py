@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import heapq
 import os
 import socket
 import statistics
@@ -32,10 +31,9 @@ from .packetlog import PacketLog
 from .protocol import (ActionCommand, ConfirmStatus, Flag, MsgType, Packet,
                        now_us)
 
-# How long before the deadline the executor stops sleeping and spin-waits.
-# Windows' default timer granularity is ~15.6 ms, so it needs a bigger margin.
+from .scheduler import EXEC_CSV_COLUMNS, Command, Outcome, Record, SchedulerRunner
+
 if sys.platform.startswith("win"):
-    SPIN_MARGIN_S = 0.025
     try:   # 1 ms timer resolution + HIGH_PRIORITY_CLASS so the scheduler
         import ctypes  # does not park the firing thread behind other apps
         ctypes.windll.winmm.timeBeginPeriod(1)
@@ -43,8 +41,20 @@ if sys.platform.startswith("win"):
             ctypes.windll.kernel32.GetCurrentProcess(), 0x00000080)
     except Exception:
         pass
-else:
-    SPIN_MARGIN_S = 0.003
+
+# outcomes that are reported to the server with an ACTION_CONFIRM
+_CONFIRM_STATUS = {
+    Outcome.EXECUTED: ConfirmStatus.EXECUTED,
+    Outcome.LATE_DROPPED: ConfirmStatus.LATE_DROPPED,
+    Outcome.DUPLICATE: ConfirmStatus.DUPLICATE,
+}
+
+
+def _action_name(a: int) -> str:
+    try:
+        return ActionCommand(a).name
+    except ValueError:
+        return f"ACTION_{a}"
 # let the spin-waiting executor thread regain the interpreter lock quickly
 sys.setswitchinterval(0.0005)
 
@@ -99,9 +109,7 @@ class Client:
         self.skew_us = int(a.clock_skew_ms * 1000)
         self.node_id: Optional[int] = None
         self.epoch: Optional[int] = None
-        self.session_generation = 0
         self.last_sync_mono = 0.0
-        self.previous_identity = None
         self.lead_min_ms = 300
         self.seq = 0
         self.sync_interval_ms = a.sync_interval_ms
@@ -109,10 +117,15 @@ class Client:
         self.offset_us = 0                      # server_clock - local_clock
         self.last_rtt_us = 0
         self.pending: Dict[int, int] = {}        # seq of SYNC_REQ -> T1 (local)
-        self.known_cmds: set = set()
-        self.heap: List[Tuple[int, int, tuple]] = []   # (target_local_us, cmd_id, body)
         self.cv = threading.Condition()
         self.running = True
+        self.csv_lock = threading.Lock()
+        self.min_sync_samples = getattr(a, "min_sync_samples", None) or a.window
+        self.scheduler = SchedulerRunner(local_fn=self.local_now,
+                                         offset_fn=lambda: self.offset_us,
+                                         ready_fn=self.sync_ready,
+                                         on_outcome=self.on_outcome,
+                                         remember=65535)
         self.t0 = now_us()
         os.makedirs(a.outdir, exist_ok=True)
         self.plog = PacketLog(os.path.join(a.outdir, f"packets_{a.name}.csv"), a.name)
@@ -123,9 +136,7 @@ class Client:
                               "window_n", "rtt_jitter_us"])
         self.exec_csv = open(os.path.join(a.outdir, f"{a.name}_exec.csv"), "w", newline="")
         self.exec_w = csv.writer(self.exec_csv)
-        self.exec_w.writerow(["cmd_id", "action", "status", "arrival_local_us",
-                              "target_server_us", "target_local_us", "margin_ms",
-                              "local_exec_us", "corrected_exec_us", "offset_us", "rtt_us"])
+        self.exec_w.writerow(EXEC_CSV_COLUMNS)
 
     # ---- clocks -------------------------------------------------------------
     def local_now(self) -> int:
@@ -153,19 +164,16 @@ class Client:
         return max(3.0, 5 * self.sync_interval_ms / 1000.0)
 
     def sync_ready(self) -> bool:
-        return (self.epoch is not None and self.filter.n() >= self.filter.window
+        return (self.epoch is not None and self.filter.n() >= self.min_sync_samples
                 and time.monotonic() - self.last_sync_mono <= self.sync_timeout())
 
     def invalidate_session(self):
         """Suspend syncing/execution until a matched WELCOME restores registration."""
         with self.cv:
-            if self.epoch is not None:
-                self.previous_identity = (self.epoch, self.node_id)
             self.epoch = None
             self.node_id = None
-            self.session_generation += 1
             self.pending.clear()
-            self.heap.clear()
+            self.scheduler.set_session(None)
             self.filter = RWOFilter(window=self.a.window)
             self.offset_us = 0
             self.last_rtt_us = 0
@@ -194,13 +202,10 @@ class Client:
                 if pkt.msg_type == MsgType.WELCOME and pkt.body[4] == hello_t1:
                     with self.cv:
                         node_id, interval, lead_min, epoch, _ = pkt.body
-                        # Command IDs are unique within a server epoch, even if a
-                        # reconnect receives a new node ID.
-                        if self.previous_identity is None or self.previous_identity[0] != epoch:
-                            self.known_cmds.clear()
                         self.node_id, self.sync_interval_ms = node_id, interval
                         self.lead_min_ms, self.epoch = lead_min, epoch
                         self.last_sync_mono = time.monotonic()
+                        self.scheduler.set_session(epoch)
                         self.cv.notify_all()
                     self.log(f"WELCOME: node_id={self.node_id}, sync every "
                              f"{self.sync_interval_ms} ms, simulated skew={self.skew_us / 1000:+.1f} ms")
@@ -256,91 +261,74 @@ class Client:
 
     # ---- DATA: EXECUTE_AT handling ---------------------------------------------
     def on_execute_at(self, pkt: Packet):
-        arrival = self.local_now()
         cmd_id, action, target_server, lead_ms, epoch = pkt.body
         if self.epoch is None or epoch != self.epoch:
-            self.plog.log("DROP", self.server, pkt, b"",
-                          note="epoch_mismatch")
-            return
-        if not self.sync_ready():
-            self.plog.log("DROP", self.server, pkt, b"", note="sync_not_ready")
+            self.plog.log("DROP", self.server, pkt, b"", note="epoch_mismatch")
+            if self.epoch is not None:
+                # The scheduler records the rejected command with its normal CSV schema.
+                self.scheduler.submit(Command(cmd_id, action, target_server, lead_ms, epoch,
+                                              rtt_us=max(self.last_rtt_us, 0)))
             return
         if lead_ms < self.lead_min_ms:
             self.plog.log("DROP", self.server, pkt, b"", note="lead_below_minimum")
             return
-        if cmd_id in self.known_cmds:
-            self.send(MsgType.ACTION_CONFIRM,
-                      (cmd_id, int(ConfirmStatus.DUPLICATE), 0, 0, self.offset_us,
-                       min(max(self.last_rtt_us, 0), 0xFFFFFFFF), min(self.filter.rtt_jitter_us(), 65535), epoch))
-            return
-        self.known_cmds.add(cmd_id)
-        target_local = target_server - self.offset_us
-        margin_ms = (target_local - arrival) / 1000.0
-        if target_local <= arrival:
-            # Late Packet Handling: deadline already passed -> explicit drop
-            self.log(f"cmd {cmd_id}: DEADLINE MISS, arrived {-margin_ms:.3f} ms late -> dropped")
-            self.exec_w.writerow([cmd_id, ActionCommand(action).name, "LATE_DROPPED", arrival,
-                                  target_server, target_local, f"{margin_ms:.3f}", "", "",
-                                  self.offset_us, self.last_rtt_us])
-            self.exec_csv.flush()
-            self.send(MsgType.ACTION_CONFIRM,
-                      (cmd_id, int(ConfirmStatus.LATE_DROPPED), arrival, arrival + self.offset_us,
-                       self.offset_us, min(max(self.last_rtt_us, 0), 0xFFFFFFFF), min(self.filter.rtt_jitter_us(), 65535), epoch))
-            return
-        with self.cv:
-            heapq.heappush(self.heap, (target_local, cmd_id, (action, target_server, arrival, margin_ms, epoch, self.session_generation)))
-            self.cv.notify_all()
-        self.log(f"cmd {cmd_id}: buffered {ActionCommand(action).name}, fires in {margin_ms:.1f} ms "
-                 f"(offset {self.offset_us / 1000:+.3f} ms)")
+        if not self.sync_ready():
+            self.plog.log("DROP", self.server, pkt, b"", note="sync_not_ready")
+        cmd = Command(cmd_id=cmd_id, action=action, target_server_us=target_server,
+                      lead_ms=lead_ms, session=epoch, rtt_us=max(self.last_rtt_us, 0))
+        rec = self.scheduler.submit(cmd)
+        if rec.status is Outcome.QUEUED:
+            self.log(f"cmd {cmd_id}: buffered {_action_name(action)}, fires in "
+                     f"{cmd.margin_us / 1000:.1f} ms (offset {cmd.offset_sched_us / 1000:+.3f} ms)")
 
-    def executor_loop(self):
-        """Fires buffered commands at their offset-corrected local deadline."""
-        while self.running:
-            with self.cv:
-                while self.running and not self.heap:
-                    self.cv.wait(0.1)
-                if not self.running:
-                    return
-                target_local, cmd_id, (action, target_server, arrival, margin_ms, epoch, generation) = self.heap[0]
-                wait_s = (target_local - self.local_now()) / 1e6
-                if wait_s > SPIN_MARGIN_S + 0.001:
-                    # coarse sleep (new cmds can interrupt); wake well before the
-                    # deadline because OS timers overshoot (Windows: ~15 ms)
-                    self.cv.wait(wait_s - SPIN_MARGIN_S)
-                    continue
-                heapq.heappop(self.heap)
-            # fine-grained spin for the last ~2 ms for sub-ms precision
-            while self.running and generation == self.session_generation and self.local_now() < target_local:
-                pass
-            with self.cv:
-                if (not self.running or generation != self.session_generation
-                        or epoch != self.epoch or not self.sync_ready()):
-                    continue
-                local_exec = self.local_now()
-                corrected = local_exec + self.offset_us
-                err_ms = (corrected - target_server) / 1000.0
-                self.log(f"cmd {cmd_id}: *** {ActionCommand(action).name} EXECUTED *** "
-                         f"(local {local_exec}, server-time err {err_ms:+.3f} ms)")
-                self.exec_w.writerow([cmd_id, ActionCommand(action).name, "EXECUTED", arrival,
-                                      target_server, target_local, f"{margin_ms:.3f}", local_exec,
-                                      corrected, self.offset_us, self.last_rtt_us])
+    def on_outcome(self, rec: Record):
+        """Single sink for every terminal outcome (receive + executor threads)."""
+        c = rec.cmd
+        if rec.status is Outcome.EXECUTED:
+            self.log(f"cmd {c.cmd_id}: *** {_action_name(c.action)} EXECUTED *** "
+                     f"(local {rec.local_exec_us}, server-time err "
+                     f"{rec.target_error_us / 1000:+.3f} ms, overshoot "
+                     f"{rec.overshoot_us / 1000:.3f} ms)")
+        elif rec.status is Outcome.LATE_DROPPED:
+            self.log(f"cmd {c.cmd_id}: DEADLINE MISS, arrived {-c.margin_us / 1000:.3f} ms "
+                     f"late -> dropped")
+        else:
+            self.log(f"cmd {c.cmd_id}: {rec.status.value} {rec.note}".rstrip())
+        with self.csv_lock:
+            if not self.exec_csv.closed:
+                self.exec_w.writerow(rec.csv_row(_action_name))
                 self.exec_csv.flush()
+        status = _CONFIRM_STATUS.get(rec.status)
+        if status is None:
+            return     # no wire code for this outcome (yet); it is in the CSV only
+        if rec.status is Outcome.EXECUTED:
+            local_t, corr_t = rec.local_exec_us, rec.corrected_exec_us
+        elif rec.status is Outcome.LATE_DROPPED:
+            local_t, corr_t = c.arrival_local_us, c.arrival_local_us + c.offset_sched_us
+        else:
+            local_t = corr_t = 0
+        with self.cv:
+            if c.session != self.epoch:
+                return
+            try:
                 self.send(MsgType.ACTION_CONFIRM,
-                          (cmd_id, int(ConfirmStatus.EXECUTED), local_exec, corrected,
-                           self.offset_us, min(max(self.last_rtt_us, 0), 0xFFFFFFFF), min(self.filter.rtt_jitter_us(), 65535), epoch))
+                          (c.cmd_id, int(status), local_t, corr_t, c.offset_sched_us,
+                           min(max(c.rtt_us, 0), 0xFFFFFFFF),
+                           min(self.filter.rtt_jitter_us(), 65535), c.session))
+            except OSError:
+                pass   # socket already closed during shutdown
 
     # ---- main loop ---------------------------------------------------------------
     def run(self) -> int:
         self.log(f"KAIROS/1 client '{self.a.name}' -> {self.server}")
-        workers = []
+        sync_t = None
         try:
             if not self.register():
                 self.log("ERROR: registration failed")
                 return 2
-            workers = [threading.Thread(target=self.sync_loop, daemon=True),
-                       threading.Thread(target=self.executor_loop, daemon=True)]
-            for worker in workers:
-                worker.start()
+            sync_t = threading.Thread(target=self.sync_loop, name="kairos-sync", daemon=True)
+            sync_t.start()
+            self.scheduler.start()
             end = time.monotonic() + self.a.duration_s
             while self.running and time.monotonic() < end:
                 if time.monotonic() - self.last_sync_mono > self.sync_timeout():
@@ -376,19 +364,28 @@ class Client:
                 elif pkt.msg_type == MsgType.WELCOME:
                     pass   # duplicate WELCOME (our HELLO was retransmitted)
         finally:
-            with self.cv:
-                self.running = False
-                self.cv.notify_all()
-            for worker in workers:
-                worker.join()
-            try:
-                if self.epoch is not None:
-                    self.send(MsgType.BYE, (0, self.epoch))
-            except OSError:
-                pass
-            self.sock.close()
-            self.sync_csv.close(); self.exec_csv.close(); self.plog.close()
+            self.shutdown(sync_t)
         return 0
+
+    def shutdown(self, sync_thread: Optional[threading.Thread] = None):
+        """Stop threads first, then report leftovers, then close files/socket."""
+        with self.cv:
+            self.running = False
+            self.cv.notify_all()
+        cancelled = self.scheduler.stop()
+        if cancelled:
+            self.log(f"shutdown: {len(cancelled)} queued command(s) cancelled")
+        if sync_thread is not None:
+            sync_thread.join()
+        try:
+            if self.epoch is not None:
+                self.send(MsgType.BYE, (0, self.epoch))
+        except OSError:
+            pass
+        with self.csv_lock:
+            self.sync_csv.close(); self.exec_csv.close()
+        self.plog.close()
+        self.sock.close()
 
 
 def main(argv=None):
@@ -401,6 +398,8 @@ def main(argv=None):
     p.add_argument("--window", type=int, default=8, help="RWO filter window size")
     p.add_argument("--clock-skew-ms", type=float, default=0.0,
                    help="simulated local clock offset (testing only)")
+    p.add_argument("--min-sync-samples", type=int, default=None,
+                   help="sync samples required (default: full filter window)")
     p.add_argument("--hello-retries", type=int, default=20)
     p.add_argument("--duration-s", type=float, default=120.0, help="safety stop")
     p.add_argument("--outdir", default="results/latest")
@@ -408,6 +407,8 @@ def main(argv=None):
     a = p.parse_args(argv)
     if not 1 <= a.sync_interval_ms <= 65535 or a.window < 1 or a.hello_retries < 1:
         p.error("invalid synchronization interval, window or registration retries")
+    if a.min_sync_samples is not None and not 1 <= a.min_sync_samples <= a.window:
+        p.error("min-sync-samples must be within the filter window")
     try:
         return Client(a).run()
     except KeyboardInterrupt:

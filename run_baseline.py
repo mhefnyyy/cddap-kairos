@@ -42,8 +42,11 @@ def one_run(a: argparse.Namespace, run_idx: int) -> dict:
     capture = None
     if a.pcap and shutil.which("tcpdump"):
         pcap = os.path.join(outdir, "capture.pcap")
+        # RHEL/CentOS/Fedora tcpdump drops to user "tcpdump" before writing,
+        # which cannot write into a root-owned results dir: stay root
+        stay_root = ["-Z", "root"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []
         capture = subprocess.Popen(
-            ["tcpdump", "-i", a.capture_if, "-w", pcap, f"udp port {a.port}"],
+            ["tcpdump", "-i", a.capture_if, *stay_root, "-w", pcap, f"udp port {a.port}"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1.0)
 
