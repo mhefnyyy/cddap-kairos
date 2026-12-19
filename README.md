@@ -137,3 +137,23 @@ dropped and reported. Full details: `docs/Mini-RFC.md`.
 - [x] Logs with timestamps for every packet
 
 
+
+## Phase 2 — Member 1 protocol/server update
+
+See [wire-format amendment and Mini-RFC section 4](docs/member1-rfc-section4.md).
+All clients and the server must use the updated body formats together. The 16-byte
+header and message type codes are unchanged. Explicit session and readiness checks
+now precede command issuance and execution. Missing confirmations are separated
+from explicitly reported late drops. The existing CLI, RWO filter, scheduling
+algorithm, baseline runner, and analysis script remain in use.
+
+Validation:
+```bash
+python -m unittest discover -s tests -v
+python run_baseline.py --clients 4 --commands 50 --repeat 5 --lead-ms 500 --tolerance-ms 5
+```
+
+On a Linux machine with tcpdump installed and capture permissions, add
+`--pcap --capture-if lo` to the baseline command. Ensure real capture files are
+present and nonempty (the runner silently skips capture if tcpdump is absent).
+Keep the failing and passing runs; do not replace failed measurement evidence.
