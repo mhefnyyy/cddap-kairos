@@ -170,57 +170,63 @@ known skew s per client (`--clock-skew-ms`, logged as `sim_skew_us`). So:
 None of these depend on the client's own estimate.
 
 **Symmetric Delay, netem `delay 50ms` (graded scenario, tolerance ±15 ms).**
-Source: `results/member2_20261219-012121/` (run on 2026-12-19). Setup: 1 server + 4 clients on
-loopback inside Docker Desktop (WSL2 kernel 6.18.58.1), Python 3.12.16, iproute2 6.15.0,
-tcpdump 4.99.5. These runs used the build from just before Member 1's wire-format amendment
-(PR #8, merged the same night): readiness after 4 samples, and no epoch fields in the sync
-messages. The amendment adds fields and checks around the sync exchange. It does not change the
-timestamps, the estimator or the RWO filter, so the accuracy should carry over. A re-run on the
-merged build will confirm it.
-netem applied `tc qdisc replace dev lo root netem delay 50ms`; ping before the runs
-showed RTT 100.32 ms. Skews up to ±200 ms, lead 500 ms, window 8, probe every 100 ms. Each run
-is 50 commands to 4 clients, so 200 executions per run and 1000 in total. All values were
-recomputed from the raw per-client CSVs.
+Source: `results/member2_20261219-015512/`, run on 2026-12-19 on `main` at commit `bbb2189`. That is
+the merged code, with Member 1's wire format, Member 3's scheduler and this section's clock sync.
+Setup: 1 server + 4 clients on loopback inside Docker Desktop (WSL2 kernel 6.18.58.1), Python
+3.12.16, iproute2 6.15.0, tcpdump 4.99.5. netem applied `tc qdisc replace dev lo root netem delay
+50ms`, and ping before the runs showed RTT 100.19 ms. Skews up to ±200 ms, lead 500 ms, window 8,
+readiness after 8 samples, probe every 100 ms. Each run is 50 commands to 4 clients, so 200
+executions per run and 1000 in total. All values were recomputed from the raw per-client CSVs.
 
 | Run (seed) | Complete cmds | Mean RTT (ms) | Median \|offset error\| (ms) | True divergence max (ms) | Max true \|target error\| (ms) | Sync replies rejected | PCAP |
 |---|---|---|---|---|---|---|---|
-| 1 (1) | 50 / 50 | 100.63 | 0.040 | 0.262 | 0.221 | 0 | yes |
-| 2 (2) | 50 / 50 | 100.61 | 0.026 | 0.261 | 0.261 | 0 | yes |
-| 3 (3) | 50 / 50 | 100.57 | 0.025 | 0.154 | 0.153 | 0 | yes |
-| 4 (4) | 50 / 50 | 100.61 | 0.027 | 0.545 | 0.492 | 0 | yes |
-| 5 (5) | 50 / 50 | 100.70 | 0.040 | 0.329 | 0.322 | 0 | yes |
+| 1 (1) | 50 / 50 | 100.72 | 0.043 | 0.447 | 0.326 | 0 | yes |
+| 2 (2) | 50 / 50 | 100.61 | 0.026 | 0.724 | 0.722 | 0 | yes |
+| 3 (3) | 50 / 50 | 100.68 | 0.027 | 1.123 | 1.184 | 0 | yes |
+| 4 (4) | 50 / 50 | 100.64 | 0.022 | 0.402 | 0.407 | 0 | yes |
+| 5 (5) | 50 / 50 | 100.69 | 0.027 | 0.636 | 0.663 | 0 | yes |
 
-* **Result: pass, 5/5.** The worst true error of any execution was 0.49 ms, about 30 times inside
-  the ±15 ms tolerance. All 1000 executions had status `EXECUTED`: no late drops, no missing
+* **Result: pass, 5/5.** The worst true error of any execution was 1.18 ms, more than 12 times
+  inside the ±15 ms tolerance. All 1000 executions had status `EXECUTED`: no late drops, no missing
   outcomes, no rejected sync replies.
-* **Across all runs:** median true |target error| 0.028 ms (p95 0.107 ms). Over 10,667 `READY`
-  samples, |offset error| had median 0.030 ms, p95 0.111 ms and max 0.234 ms. RTT over 10,727 samples
-  was 100.63 ms mean, 0.21 ms std, 0.045 ms² variance.
-* **Warm-up:** every client reached `READY` 301–303 ms after its first sample. That is four probes
-  at the 100 ms interval, the readiness rule in that build. With the merged default of 8 samples,
-  it is about 0.7 s.
+* **Across all runs:** median true |target error| 0.039 ms (p95 0.124 ms). Over 10,584 `READY`
+  samples, |offset error| had median 0.028 ms, p95 0.096 ms and max 0.272 ms. RTT over 10,724
+  samples was 100.67 ms mean, 0.33 ms std, 0.11 ms² variance.
+* **The RWO filter at work:** in run 1, one probe of client 3 took 124.6 ms instead of about
+  100.6 ms. Its raw offset was 12.19 ms wrong. The outlier test of 5.y.4 left it out, so the
+  filtered error at that moment was −0.027 ms.
+* **Warm-up:** every client reached `READY` 702–706 ms after its first sample, which is eight probes
+  at the 100 ms interval (5.y.5).
 * **Why 50 ms disappears:** the four-timestamp formula subtracts the path delay out when both
   directions are equal (5.y.1). So a 100 ms RTT costs nothing in accuracy. What is left is
-  scheduling noise of tens of microseconds.
+  scheduling noise.
+* **Before the merge:** the same test on the earlier build (`results/member2_20261219-012121/`,
+  4-sample readiness, no epoch fields) also passed 5/5. Its offset error was the same (median
+  0.030 ms, p95 0.111 ms) and its worst execution was 0.49 ms. In the merged run, the worst
+  execution (run 3, 1.18 ms) was just as late against the client's own estimate (1.17 ms). So the
+  difference came from when the operating system woke the executor thread, not from the clock
+  estimate.
 
-**Trace check (run 3, client 2).** In `capture.pcap`, one SYNC_REQ/SYNC_RESP pair carried:
+**Trace check (run 3, client 2).** In `capture.pcap`, one `SYNC_REQ` (24 bytes, flags
+`SIM_SKEW | SYNC_READY`) and its `SYNC_RESP` (40 bytes) carried the same epoch,
+11803368434565262129, and these timestamps:
 
 | Field | Value (µs, client or server clock) |
 |---|---|
-| T1 (SYNC_REQ header timestamp) | 1797643426044636 |
-| T2 (SYNC_RESP body, server receive) | 1797643426199695 |
-| T3 (SYNC_RESP header timestamp, server send) | 1797643426199802 |
-| T4 (client receive, from `c2_sync.csv`) | 1797643426145161 |
+| T1 (SYNC_REQ header timestamp) | 1797645458965729 |
+| T2 (SYNC_RESP body, server receive) | 1797645459120613 |
+| T3 (SYNC_RESP header timestamp, server send) | 1797645459120678 |
+| T4 (client receive, from `c2_sync.csv`) | 1797645459066127 |
 
-RTT = (T4 − T1) − (T3 − T2) = 100.418 ms. Offset = ((T2 − T1) + (T3 − T4)) / 2 = 104.850 ms. After
-the RWO filter it is 104.818 ms. The injected skew was −104.8 ms, so the true offset is 104.800 ms
-and the filtered error is 18 µs. The capture timestamps show the request reaching the server
-50.154 ms after it was sent, and the reply 50.106 ms after it was sent. So the two directions differ
-by 0.05 ms, which bounds the asymmetry bias at about 0.024 ms.
+RTT = (T4 − T1) − (T3 − T2) = 100.333 ms. Offset = ((T2 − T1) + (T3 − T4)) / 2 = 104.717 ms. After
+the RWO filter it is 104.796 ms. The injected skew was −104.8 ms, so the true offset is 104.800 ms
+and the filtered error is 4 µs. The capture timestamps show the request reaching the server
+50.049 ms after it was sent, and the reply 50.045 ms after it was sent. The two directions differ by
+4 µs, so the asymmetry bias here is about 2 µs.
 
 **Asymmetric check (same script, same laptop).** Two 50-command proxy runs at 80 ms forward /
-50 ms back gave median offset error 15.05 and 15.12 ms, and worst target error 15.90 and 15.77 ms.
-True divergence between clients stayed at 0.97 and 0.77 ms. This matches the proxy table below:
+50 ms back gave median offset error 15.07 and 15.11 ms, and worst target error 15.57 and 15.62 ms.
+True divergence between clients stayed at 1.02 and 0.85 ms. This matches the proxy table below:
 all clients share the 15 ms bias, so they still act together.
 
 **Proxy measurements** (1 server + 4 clients on one Linux machine, skews up to ±200 ms, 500 ms lead;
