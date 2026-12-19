@@ -1,0 +1,3 @@
+profile,run,commands,incomplete,true_div_max,abs_target_err_max,offset_err_med_abs,offset_err_p95_abs,rtt_mean,rtt_std_ms,true_pass
+asymmetric_delay,20261219-020001_seed1,50,0,1.021,15.568,15.074,15.324,132.715,0.791,False
+asymmetric_delay,20261219-020057_seed2,50,0,0.849,15.617,15.107,15.421,132.646,0.751,False

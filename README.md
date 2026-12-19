@@ -58,7 +58,7 @@ time. Commands that arrive after their deadline are dropped and reported, never 
 | Wire-format amendment, session epoch, `SYNC_READY` flag, packet validation | Done (Member 1, PR #8). See `docs/member1-rfc-section4.md` |
 | Retransmission of `EXECUTE_AT` / `ACTION_CONFIRM` under loss | Not used, by design (Member 1, section 4.3). A missing confirmation is reported as *unknown* |
 | Baseline scenario | Passing |
-| Symmetric Delay scenario, graded netem runs (5 × 50 commands) | Done: pass 5/5, worst error 0.49 ms (±15 ms allowed), 5 PCAPs. `results/member2_20261219-012121/`, table in `docs/rfc/section_5_clock_sync.md`. Run on the build just before PR #8; re-run on the merged build to confirm |
+| Symmetric Delay scenario, graded netem runs (5 × 50 commands) | Done on the merged code: pass 5/5, worst error 1.18 ms (±15 ms allowed), 5 PCAPs. `results/member2_20261219-015512/`, table in `docs/rfc/section_5_clock_sync.md` |
 | High Jitter scenario, graded netem runs | Script ready (`scripts/run_member3_experiments.sh`) |
 | Bursty Loss scenario, graded netem runs | To do |
 | Mini-RFC sections 4–7 | Drafts: `docs/member1-rfc-section4.md` (3 amendment + 4), `docs/rfc/sections_5_7_deadline_walkthrough.md` (5.x + 7), `docs/rfc/section_5_clock_sync.md` (5.y) |

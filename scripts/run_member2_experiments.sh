@@ -68,7 +68,7 @@ fi
   echo "tc: $(tc -V 2>/dev/null)"
   echo "tcpdump: $(tcpdump --version 2>&1 | head -1)"
   echo "iface: $IFACE  runs: $RUNS  commands: $COMMANDS  seed: $SEED  asym_runs: $ASYM_RUNS  no_netem: $NO_NETEM"
-  echo "sync: window 8, min samples 4, stale after 1000 ms, sync interval 100 ms (client defaults)"
+  echo "sync: window 8, min samples 8 (full window), stale after 1000 ms, sync interval 100 ms (client defaults)"
   echo "run directory: $ROOT (results copied to the repo afterwards when run in Docker)"
   echo "netem randomness: kernel PRNG (not seeded by --seed; the seed controls skews and leads)"
 } > "$OUT/environment.txt"
