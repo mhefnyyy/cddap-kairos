@@ -1,0 +1,30 @@
+[    c1 +   0.011s] KAIROS/1 client 'c1' -> ('127.0.0.1', 5600)
+[    c1 +   0.119s] WELCOME: node_id=1, sync every 100 ms, simulated skew=+0.0 ms
+[    c1 +   2.709s] cmd 1: buffered BREACH, fires in 447.8 ms (offset -0.207 ms)
+[    c1 +   3.157s] cmd 1: *** BREACH EXECUTED *** (local 1797641995939960, server-time err +0.005 ms, overshoot 0.005 ms)
+[    c1 +   3.721s] cmd 2: buffered BREACH, fires in 448.0 ms (offset +0.305 ms)
+[    c1 +   4.169s] cmd 2: *** BREACH EXECUTED *** (local 1797641996951839, server-time err +0.004 ms, overshoot 0.004 ms)
+[    c1 +   4.734s] cmd 3: buffered BREACH, fires in 447.3 ms (offset +0.605 ms)
+[    c1 +   5.182s] cmd 3: *** BREACH EXECUTED *** (local 1797641997964828, server-time err +0.003 ms, overshoot 0.003 ms)
+[    c1 +   5.741s] cmd 4: buffered BREACH, fires in 443.9 ms (offset -0.334 ms)
+[    c1 +   6.185s] cmd 4: *** BREACH EXECUTED *** (local 1797641998968469, server-time err +0.005 ms, overshoot 0.005 ms)
+[    c1 +   6.860s] cmd 5: buffered BREACH, fires in 370.3 ms (offset -0.935 ms)
+[    c1 +   7.230s] cmd 5: *** BREACH EXECUTED *** (local 1797642000013761, server-time err +0.003 ms, overshoot 0.003 ms)
+Exception in thread kairos-executor:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/work/kairos/scheduler.py", line 322, in _loop
+    self.on_outcome(Record(cmd, Outcome.EXECUTED, local_exec_us=local_exec,
+  File "/work/kairos/client.py", line 253, in on_outcome
+    self.send(MsgType.ACTION_CONFIRM,
+  File "/work/kairos/client.py", line 140, in send
+    raw = pkt.encode()
+          ^^^^^^^^^^^^
+  File "/work/kairos/protocol.py", line 119, in encode
+    body = struct.pack(fmt, *self.body) if fmt else b""
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: 'H' format requires 0 <= number <= 65535
+[    c1 +   9.344s] BYE from server, shutting down

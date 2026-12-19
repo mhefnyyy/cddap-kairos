@@ -1,0 +1,73 @@
+{
+  "scenario": "Symmetric delay (delay 50ms)",
+  "tolerance_ms": 15.0,
+  "runs": 1,
+  "total_commands": 5,
+  "runs_within_tolerance": 0,
+  "worst_divergence_ms_across_runs": {
+    "min": 0.021,
+    "median": 0.021,
+    "max": 0.021
+  },
+  "worst_abs_target_error_ms_across_runs": {
+    "min": 0.026,
+    "median": 0.026,
+    "max": 0.026
+  },
+  "worst_true_divergence_ms_across_runs": {
+    "min": 4.339,
+    "median": 4.339,
+    "max": 4.339
+  },
+  "worst_true_abs_error_ms_across_runs": {
+    "min": 3.042,
+    "median": 3.042,
+    "max": 3.042
+  },
+  "late_drops_total": 0,
+  "missing_outcomes_total": 5,
+  "pcaps": 1,
+  "per_run": [
+    {
+      "dir": "baseline_20261219-005950_seed1",
+      "seed": 1,
+      "server_pass": false,
+      "commands": 5,
+      "complete_commands": 3,
+      "executions_confirmed": 15,
+      "late_drops": 0,
+      "missing_outcomes": 5,
+      "divergence_ms": {
+        "min": 0.001,
+        "median": 0.002,
+        "max": 0.021
+      },
+      "abs_target_error_ms": {
+        "min": 0.004,
+        "median": 0.005,
+        "max": 0.026
+      },
+      "overshoot_ms": {
+        "min": 0.003,
+        "median": 0.004,
+        "max": 0.026
+      },
+      "true_abs_error_ms": {
+        "min": 0.036,
+        "median": 0.755,
+        "max": 3.042
+      },
+      "true_divergence_ms": {
+        "min": 0.679,
+        "median": 1.372,
+        "max": 4.339
+      },
+      "client_status_counts": {
+        "EXECUTED": 19,
+        "CANCELLED": 1
+      },
+      "pcap_bytes": 59485,
+      "within_tolerance": false
+    }
+  ]
+}

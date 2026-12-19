@@ -1,0 +1,31 @@
+[    c3 +   0.024s] KAIROS/1 client 'c3' -> ('127.0.0.1', 5700)
+[    c3 +   0.192s] WELCOME: node_id=3, sync every 100 ms, simulated skew=+139.0 ms
+[    c3 +   2.354s] cmd 1: buffered BREACH, fires in 416.2 ms (offset -121.929 ms)
+[    c3 +   2.770s] cmd 1: *** BREACH EXECUTED *** (local 1797642009419048, server-time err +0.008 ms, overshoot 0.008 ms)
+[    c3 +   3.386s] cmd 2: buffered BREACH, fires in 397.2 ms (offset -124.355 ms)
+[    c3 +   3.783s] cmd 2: *** BREACH EXECUTED *** (local 1797642010431945, server-time err +0.003 ms, overshoot 0.003 ms)
+Exception in thread kairos-executor:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/work/kairos/scheduler.py", line 322, in _loop
+    self.on_outcome(Record(cmd, Outcome.EXECUTED, local_exec_us=local_exec,
+  File "/work/kairos/client.py", line 253, in on_outcome
+    self.send(MsgType.ACTION_CONFIRM,
+  File "/work/kairos/client.py", line 140, in send
+    raw = pkt.encode()
+          ^^^^^^^^^^^^
+  File "/work/kairos/protocol.py", line 119, in encode
+    body = struct.pack(fmt, *self.body) if fmt else b""
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: 'H' format requires 0 <= number <= 65535
+[    c3 +   4.360s] cmd 3: buffered BREACH, fires in 425.9 ms (offset -121.723 ms)
+[    c3 +   5.377s] cmd 4: buffered BREACH, fires in 426.0 ms (offset -125.336 ms)
+[    c3 +   6.415s] cmd 5: buffered BREACH, fires in 396.0 ms (offset -123.846 ms)
+[    c3 +   8.912s] BYE from server, shutting down
+[    c3 +   8.915s] cmd 3: CANCELLED shutdown
+[    c3 +   9.119s] cmd 4: CANCELLED shutdown
+[    c3 +   9.144s] cmd 5: CANCELLED shutdown
+[    c3 +   9.151s] shutdown: 3 queued command(s) cancelled

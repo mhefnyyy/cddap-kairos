@@ -1,0 +1,3 @@
++ tc qdisc replace dev lo root netem delay 50ms
+qdisc netem 8002: root refcnt 2 limit 1000 delay 50ms seed 17469033583220785252
+rtt min/avg/max/mdev = 100.284/100.321/100.349/0.027 ms

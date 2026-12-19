@@ -226,12 +226,12 @@ class ClientSessionTests(unittest.TestCase):
 
     def test_session_reset_discards_pending_work(self):
         self.c.on_execute_at(self.execute_packet())
-        self.c.pending[3] = 123
+        self.c.sync.register_probe(3, 123)          # an outstanding SYNC_REQ
         self.assertEqual(self.c.scheduler.pending(), 1)
         self.c.invalidate_session()
         self.assertIsNone(self.c.epoch)
         self.assertEqual(self.c.scheduler.pending(), 0)
-        self.assertEqual(self.c.pending, {})
+        self.assertEqual(self.c.sync.snapshot().pending_probes, 0)
         self.assertEqual(self.c.filter.n(), 0)
         self.assertFalse(self.c.sync_ready())
         self.assertIsNone(self.c.scheduler.core.session)
@@ -278,10 +278,10 @@ class ClientSessionTests(unittest.TestCase):
         self.assertIn((100, 1), self.c.scheduler.core._seen)
 
     def test_stale_sync_response_cannot_change_estimate(self):
-        self.c.pending[1] = 123
+        self.c.sync.register_probe(1, 123)
         pkt = Packet(MsgType.SYNC_RESP, 0, 1, 200, body=(123, 150, 99))
         self.c.on_sync_resp(pkt)
-        self.assertEqual(self.c.pending, {1: 123})
+        self.assertEqual(self.c.sync.snapshot().pending_probes, 1)   # probe untouched
         self.assertEqual(self.c.offset_us, 0)
 
     def test_duplicate_buffered_command_not_enqueued_twice(self):

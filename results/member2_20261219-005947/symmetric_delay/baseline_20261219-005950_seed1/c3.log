@@ -1,0 +1,30 @@
+[    c3 +   0.021s] KAIROS/1 client 'c3' -> ('127.0.0.1', 5600)
+[    c3 +   0.134s] WELCOME: node_id=3, sync every 100 ms, simulated skew=+139.0 ms
+[    c3 +   2.561s] cmd 1: buffered BREACH, fires in 443.8 ms (offset -139.900 ms)
+[    c3 +   3.005s] cmd 1: *** BREACH EXECUTED *** (local 1797641996079653, server-time err +0.005 ms, overshoot 0.005 ms)
+[    c3 +   3.570s] cmd 2: buffered BREACH, fires in 446.7 ms (offset -138.961 ms)
+[    c3 +   4.017s] cmd 2: *** BREACH EXECUTED *** (local 1797641997091104, server-time err +0.003 ms, overshoot 0.003 ms)
+[    c3 +   4.584s] cmd 3: buffered BREACH, fires in 445.7 ms (offset -138.241 ms)
+[    c3 +   5.029s] cmd 3: *** BREACH EXECUTED *** (local 1797641998103675, server-time err +0.004 ms, overshoot 0.004 ms)
+[    c3 +   5.614s] cmd 4: buffered BREACH, fires in 415.3 ms (offset -135.955 ms)
+[    c3 +   6.030s] cmd 4: *** BREACH EXECUTED *** (local 1797641999104088, server-time err +0.003 ms, overshoot 0.003 ms)
+[    c3 +   6.708s] cmd 5: buffered BREACH, fires in 370.2 ms (offset -139.723 ms)
+[    c3 +   7.078s] cmd 5: *** BREACH EXECUTED *** (local 1797642000152552, server-time err +0.006 ms, overshoot 0.006 ms)
+Exception in thread kairos-executor:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/work/kairos/scheduler.py", line 322, in _loop
+    self.on_outcome(Record(cmd, Outcome.EXECUTED, local_exec_us=local_exec,
+  File "/work/kairos/client.py", line 253, in on_outcome
+    self.send(MsgType.ACTION_CONFIRM,
+  File "/work/kairos/client.py", line 140, in send
+    raw = pkt.encode()
+          ^^^^^^^^^^^^
+  File "/work/kairos/protocol.py", line 119, in encode
+    body = struct.pack(fmt, *self.body) if fmt else b""
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: 'H' format requires 0 <= number <= 65535
+[    c3 +   9.191s] BYE from server, shutting down

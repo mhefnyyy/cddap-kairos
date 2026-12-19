@@ -1,0 +1,31 @@
+[    c2 +   0.019s] KAIROS/1 client 'c2' -> ('127.0.0.1', 5600)
+[    c2 +   0.136s] WELCOME: node_id=2, sync every 100 ms, simulated skew=-146.3 ms
+[    c2 +   2.659s] cmd 1: buffered BREACH, fires in 446.7 ms (offset +145.335 ms)
+[    c2 +   3.106s] cmd 1: *** BREACH EXECUTED *** (local 1797641995794419, server-time err +0.006 ms, overshoot 0.006 ms)
+[    c2 +   3.670s] cmd 2: buffered BREACH, fires in 446.8 ms (offset +146.174 ms)
+[    c2 +   4.117s] cmd 2: *** BREACH EXECUTED *** (local 1797641996805970, server-time err +0.004 ms, overshoot 0.004 ms)
+[    c2 +   4.683s] cmd 3: buffered BREACH, fires in 448.8 ms (offset +144.995 ms)
+[    c2 +   5.132s] cmd 3: *** BREACH EXECUTED *** (local 1797641997820439, server-time err +0.004 ms, overshoot 0.004 ms)
+[    c2 +   5.699s] cmd 4: buffered BREACH, fires in 434.9 ms (offset +145.575 ms)
+[    c2 +   6.134s] cmd 4: *** BREACH EXECUTED *** (local 1797641998822559, server-time err +0.004 ms, overshoot 0.004 ms)
+Exception in thread kairos-executor:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/work/kairos/scheduler.py", line 322, in _loop
+[    c2 +   6.776s] cmd 5: buffered BREACH, fires in 404.8 ms (offset +143.624 ms)
+    self.on_outcome(Record(cmd, Outcome.EXECUTED, local_exec_us=local_exec,
+  File "/work/kairos/client.py", line 253, in on_outcome
+    self.send(MsgType.ACTION_CONFIRM,
+  File "/work/kairos/client.py", line 140, in send
+    raw = pkt.encode()
+          ^^^^^^^^^^^^
+  File "/work/kairos/protocol.py", line 119, in encode
+    body = struct.pack(fmt, *self.body) if fmt else b""
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+struct.error: 'H' format requires 0 <= number <= 65535
+[    c2 +   9.292s] BYE from server, shutting down
+[    c2 +   9.329s] cmd 5: CANCELLED shutdown
+[    c2 +   9.487s] shutdown: 1 queued command(s) cancelled

@@ -1,0 +1,3 @@
+asymmetric_delay,20261219-012608_seed1,50,0,0.969,15.896,15.049,15.549,132.46,0.676,False
+asymmetric_delay,20261219-012703_seed2,50,0,0.77,15.769,15.12,15.423,132.714,0.553,False
+summary appended to /tmp/work/results/member2_20261219-012121/asymmetric_delay_proxy/summary.csv
