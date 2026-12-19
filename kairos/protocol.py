@@ -14,7 +14,7 @@ Fixed header (16 bytes, network byte order, struct format "!BBBBHQH"):
     1       Ver | Type    4+4  High nibble = protocol version (1),
                                low nibble  = message type (see MsgType).
     2       Flags         8    Bit0 = RETRANSMIT, Bit1 = URGENT,
-                               Bit2 = SIM_SKEW (clock skew injected, test only)
+                               Bit2 = SIM_SKEW (test only), Bit3 = SYNC_READY
     3       Node_ID       8    0 = server (time authority), 1..255 = clients
     4       Seq_Num      16    Per-sender sequence number (wraps at 65535)
     6       Send_Time    64    Sender's local clock, microseconds since Unix epoch
@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import struct
 import time
+import sys
+import ctypes
 from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Optional
@@ -52,6 +54,7 @@ class Flag:
     RETRANSMIT = 0x01
     URGENT = 0x02
     SIM_SKEW = 0x04
+    SYNC_READY = 0x08  # client has a fresh full synchronization window
 
 
 class ConfirmStatus(IntEnum):
@@ -71,26 +74,37 @@ class ActionCommand(IntEnum):
 # Body layouts (all fixed-size, big-endian)
 # ---------------------------------------------------------------------------
 # HELLO          : "!H"      requested_sync_interval_ms                         (2 B)
-# WELCOME        : "!BHH"    assigned_node_id, sync_interval_ms, lead_min_ms    (5 B)
-# SYNC_REQ       : ""        (T1 is the header Send_Time)                       (0 B)
-# SYNC_RESP      : "!QQ"     t1_echo_us, t2_recv_us  (T3 = header Send_Time)   (16 B)
-# EXECUTE_AT     : "!HBQHB"  cmd_id, action, target_time_us, lead_ms, sync_epoch (14 B)
-# ACTION_CONFIRM : "!HBqqqIH" cmd_id, status, local_exec_us, corrected_exec_us,
-#                            offset_us, rtt_us, rtt_jitter_us                  (33 B)
-# BYE            : "!B"      reason                                             (1 B)
+# WELCOME        : "!BHHQQ" assigned_node_id, sync_interval_ms, lead_min_ms, epoch, hello_t1 (21 B)
+# SYNC_REQ       : "!Q"      epoch (T1 is the header Send_Time)                (8 B)
+# SYNC_RESP      : "!QQQ"    t1_echo_us, t2_recv_us, epoch (T3 in header)      (24 B)
+# EXECUTE_AT     : "!HBQHQ"  cmd_id, action, target_time_us, lead_ms, sync_epoch (21 B)
+# ACTION_CONFIRM : "!HBqqqIHQ" cmd_id, status, local_exec_us, corrected_exec_us,
+#                            offset_us, rtt_us, rtt_jitter_us, epoch          (41 B)
+# BYE            : "!BQ"     reason, epoch                                     (9 B)
 BODY_FMT = {
     MsgType.HELLO: "!H",
-    MsgType.WELCOME: "!BHH",
-    MsgType.SYNC_REQ: "",
-    MsgType.SYNC_RESP: "!QQ",
-    MsgType.EXECUTE_AT: "!HBQHB",
-    MsgType.ACTION_CONFIRM: "!HBqqqIH",
-    MsgType.BYE: "!B",
+    MsgType.WELCOME: "!BHHQQ",
+    MsgType.SYNC_REQ: "!Q",
+    MsgType.SYNC_RESP: "!QQQ",
+    MsgType.EXECUTE_AT: "!HBQHQ",
+    MsgType.ACTION_CONFIRM: "!HBqqqIHQ",
+    MsgType.BYE: "!BQ",
 }
 
 
+if sys.platform == "win32":
+    _precise_time = ctypes.windll.kernel32.GetSystemTimePreciseAsFileTime
+    _precise_time.argtypes = [ctypes.POINTER(ctypes.c_uint64)]
+    _precise_time.restype = None
+
+
 def now_us() -> int:
-    """Wall-clock microseconds since the Unix epoch (the protocol's timestamp unit)."""
+    """High-resolution wall-clock microseconds since the Unix epoch."""
+    if sys.platform == "win32":
+        ticks = ctypes.c_uint64()
+        _precise_time(ctypes.byref(ticks))
+        return (ticks.value - 116444736000000000) // 10
+
     return time.time_ns() // 1000
 
 
@@ -115,23 +129,49 @@ class Packet:
 
     # -- encoding -----------------------------------------------------------
     def encode(self) -> bytes:
-        fmt = BODY_FMT[self.msg_type]
-        body = struct.pack(fmt, *self.body) if fmt else b""
+
+        # Validate header fields
+        if not 0 <= self.node_id <= 255:
+            raise ValueError("Invalid node ID")
+
+        if not 0 <= self.flags <= 255:
+            raise ValueError("Invalid flags")
+
+        if not 0 <= self.seq <= 65535:
+            raise ValueError("Invalid sequence number")
+
+        if not 0 <= self.send_time_us <= 0xFFFFFFFFFFFFFFFF:
+            raise ValueError("Invalid send timestamp")
+
+        if self.version != VERSION:
+            raise ValueError("Unsupported protocol version")
+
+        try:
+            fmt = BODY_FMT[MsgType(self.msg_type)]
+            body = struct.pack(fmt, *self.body)
+        except (ValueError, struct.error, TypeError) as exc:
+            raise ValueError(f"Invalid packet body or message type: {exc}") from exc
         ver_type = ((self.version & 0x0F) << 4) | (int(self.msg_type) & 0x0F)
+
         hdr_no_sum = struct.pack(
             HEADER_FMT, MAGIC, ver_type, self.flags & 0xFF,
-            self.node_id & 0xFF, self.seq & 0xFFFF, self.send_time_us & 0xFFFFFFFFFFFFFFFF, 0,
+            self.node_id & 0xFF, self.seq & 0xFFFF,
+            self.send_time_us & 0xFFFFFFFFFFFFFFFF, 0,
         )
+
         chk = fletcher16(hdr_no_sum + body)
         hdr = hdr_no_sum[:14] + struct.pack("!H", chk)
         datagram = hdr + body
+
         if len(datagram) > MAX_DATAGRAM:
             raise ValueError(f"datagram {len(datagram)} B exceeds {MAX_DATAGRAM} B limit")
-        return datagram
 
+        return datagram
     # -- decoding -----------------------------------------------------------
     @classmethod
     def decode(cls, data: bytes) -> "Packet":
+        if len(data) > MAX_DATAGRAM:
+            raise ValueError("oversized datagram")
         if len(data) < HEADER_LEN:
             raise ValueError("short datagram")
         magic, ver_type, flags, node_id, seq, send_time, chk = struct.unpack(
@@ -154,9 +194,32 @@ class Packet:
         body_len = struct.calcsize(fmt) if fmt else 0
         if len(data) != HEADER_LEN + body_len:
             raise ValueError(f"bad body length for {msg_type.name}: {len(data) - HEADER_LEN}")
-        body = struct.unpack(fmt, data[HEADER_LEN:]) if fmt else ()
-        return cls(msg_type, node_id, seq, send_time, flags, body, version)
 
+        body = struct.unpack(fmt, data[HEADER_LEN:]) if fmt else ()
+        # Validate body values
+        if msg_type == MsgType.EXECUTE_AT:
+            ActionCommand(body[1])
+
+            if not 300 <= body[3] <= 1000:
+                raise ValueError("Invalid lead time")
+
+        elif msg_type == MsgType.ACTION_CONFIRM:
+            ConfirmStatus(body[1])
+
+        elif msg_type == MsgType.HELLO:
+            if body[0] == 0:
+                raise ValueError("Invalid sync interval")
+
+        elif msg_type == MsgType.WELCOME:
+            if body[0] == 0:
+                raise ValueError("Invalid client node ID")
+
+            if body[1] == 0:
+                raise ValueError("Invalid sync interval")
+            if not 300 <= body[2] <= 1000:
+                raise ValueError("Invalid minimum lead time")
+
+        return cls(msg_type, node_id, seq, send_time, flags, body, version)
     # -- helpers ------------------------------------------------------------
     def summary(self) -> str:
         """Short human-readable description used by the packet logger."""
@@ -165,18 +228,18 @@ class Packet:
         if t == MsgType.HELLO:
             return f"req_sync_interval={b[0]}ms"
         if t == MsgType.WELCOME:
-            return f"node_id={b[0]} sync_interval={b[1]}ms lead_min={b[2]}ms"
+            return f"node_id={b[0]} sync_interval={b[1]}ms lead_min={b[2]}ms epoch={b[3]} hello_t1={b[4]}"
         if t == MsgType.SYNC_REQ:
-            return f"T1={self.send_time_us}"
+            return f"T1={self.send_time_us} epoch={b[0]}"
         if t == MsgType.SYNC_RESP:
-            return f"T1={b[0]} T2={b[1]} T3={self.send_time_us}"
+            return f"T1={b[0]} T2={b[1]} T3={self.send_time_us} epoch={b[2]}"
         if t == MsgType.EXECUTE_AT:
             return f"cmd={b[0]} action={ActionCommand(b[1]).name} target={b[2]} lead={b[3]}ms epoch={b[4]}"
         if t == MsgType.ACTION_CONFIRM:
             return (f"cmd={b[0]} status={ConfirmStatus(b[1]).name} local_exec={b[2]} "
-                    f"corrected_exec={b[3]} offset={b[4]}us rtt={b[5]}us jitter={b[6]}us")
+                    f"corrected_exec={b[3]} offset={b[4]}us rtt={b[5]}us jitter={b[6]}us epoch={b[7]}")
         if t == MsgType.BYE:
-            return f"reason={b[0]}"
+            return f"reason={b[0]} epoch={b[1]}"
         return ""
 
 

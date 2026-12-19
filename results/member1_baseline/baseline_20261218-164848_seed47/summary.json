@@ -1,0 +1,19 @@
+{
+  "protocol": "KAIROS/1",
+  "seed": 47,
+  "clients": 4,
+  "commands": 50,
+  "lead_ms": 500,
+  "tolerance_ms": 5.0,
+  "execution_divergence_ms": {
+    "min": 0.012,
+    "median": 0.10300000000000001,
+    "max": 3.036
+  },
+  "deadline_miss_count": 0,
+  "unknown_outcome_count": 0,
+  "commands_issued": 50,
+  "epoch": 5760173611624470966,
+  "all_commands_fully_confirmed": true,
+  "pass": true
+}

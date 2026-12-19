@@ -228,6 +228,27 @@ class SchedulerRunnerTests(unittest.TestCase):
         time.sleep(0.15)
         self.assertEqual(len(self.by_status(Outcome.EXECUTED)), 1)
 
+    def test_session_reset_cancels_command_already_spinning(self):
+        self.r.set_session(1)
+        self.r.spin_margin_us = 500 * MS
+        self.r.submit(cmd(99, now_us() + self.offset + 300 * MS))
+        deadline = time.monotonic() + 0.2
+        while self.r.pending() and time.monotonic() < deadline:
+            time.sleep(0.001)
+        self.assertEqual(self.r.pending(), 0)
+        self.r.set_session(None)
+        self.r.set_session(1)  # reconnect to same epoch must not revive the command
+        time.sleep(0.35)
+        self.assertEqual(len(self.by_status(Outcome.EXECUTED)), 0)
+        self.assertEqual(len(self.by_status(Outcome.CANCELLED)), 1)
+
+    def test_readiness_expiry_before_firing(self):
+        self.r.submit(cmd(99, now_us() + self.offset + 100 * MS))
+        self.r.ready_fn = lambda: False
+        time.sleep(0.18)
+        self.assertEqual(len(self.by_status(Outcome.EXECUTED)), 0)
+        self.assertEqual(len(self.by_status(Outcome.REJECTED_NOT_READY)), 1)
+
     def test_shutdown_with_queued_work(self):
         server_now = now_us() + self.offset
         for i in range(3):
@@ -250,6 +271,9 @@ class ClientSchedulerTests(unittest.TestCase):
                                verbose=False, min_sync_samples=2)
         c = Client(a)
         c.node_id = 1
+        c.epoch = 1
+        c.scheduler.set_session(1)
+        c.last_sync_mono = time.monotonic()
         c.sent = []
         c.send = lambda mtype, body, flags=0: (c.sent.append((mtype, body)) or (1, 0))
         return c

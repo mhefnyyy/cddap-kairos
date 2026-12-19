@@ -10,8 +10,7 @@ its SYNC_REQs, waits for readiness and then sends a fixed command mix:
   * LATE      deadline already in the past     -> must be LATE_DROPPED
   * DUPLICATE an ON_TIME command sent again    -> must be DUPLICATE, executed once
   * STALE     ON_TIME deadline, another epoch  -> must NOT execute (session
-              check; only enforced once Member 1's session id is integrated,
-              so it is reported but not failed by default)
+              check; use --strict-session to make it an acceptance requirement)
 
 The client's <name>_exec.csv and the ACTION_CONFIRMs it sends are checked
 against those expectations.  Works on localhost, no netem or root needed.
@@ -66,10 +65,10 @@ class ScriptedServer:
                 continue
             if pkt.msg_type == MsgType.HELLO:
                 self.client = addr
-                self.send(MsgType.WELCOME, (1, 50, 300))
+                self.send(MsgType.WELCOME, (1, 50, 300, 1, pkt.send_time_us))
             elif pkt.msg_type == MsgType.SYNC_REQ:
                 self.syncs += 1
-                self.send(MsgType.SYNC_RESP, (pkt.send_time_us, t2))
+                self.send(MsgType.SYNC_RESP, (pkt.send_time_us, t2, 1))
             elif pkt.msg_type == MsgType.ACTION_CONFIRM:
                 self.confirms.append((pkt.body[0], pkt.body[1]))
 
@@ -124,7 +123,7 @@ def main(argv=None) -> int:
             srv.execute_at(cid, now_us() + a.lead_ms * 1000, a.lead_ms, epoch=0)
             expect[cid] = "STALE"
         srv.pump(a.lead_ms / 1000 + 1.0)
-        srv.send(MsgType.BYE, (0,))
+        srv.send(MsgType.BYE, (0, 1))
         cli.wait(5)
     finally:
         if cli.poll() is None:

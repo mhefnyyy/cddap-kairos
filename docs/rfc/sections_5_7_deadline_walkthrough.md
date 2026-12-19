@@ -54,9 +54,9 @@ Each received `EXECUTE_AT` goes through these checks in order. Each terminal out
 | — | otherwise | buffered, later `EXECUTED` | yes | `EXECUTED` |
 | — | still queued at shutdown or session change | `CANCELLED` | no | none (CSV only) |
 
-* **Command identity.** `cmd_id` is 16 bits and only unique inside one session, so a command's identity is `(session, cmd_id)`. The client remembers the most recent 4096 identities, which keeps memory bounded. A command that is rejected as not-ready is *not* remembered, so a copy that arrives after synchronization is ready can still execute.
-* **Readiness.** At least `--min-sync-samples` (default 4) valid samples in the RWO window. This is the interim rule until the clock-sync module (5.y) exposes its own readiness signal.
-* **Session check is pending integration.** The client checks a session only after the server announces one (Member 1's session id). Until then, the controlled test's 3 stale-epoch commands still executed (`stale_session_executed: 3`), and they are reported as a known gap.
+* **Command identity.** `cmd_id` is 16 bits and only unique inside one session, so a command's identity is `(session, cmd_id)`. The integrated client remembers up to 65,535 identities (the maximum command count in one server epoch), which keeps memory bounded. A command that is rejected as not-ready is *not* remembered, so a copy that arrives after synchronization is ready can still execute.
+* **Readiness.** At least `--min-sync-samples` valid samples (default: full RWO window, normally 8), a valid registered epoch, and a recent sync response. Readiness is also checked before firing.
+* **Session check is integrated.** WELCOME announces the epoch; stale commands are rejected. The earlier controlled test below predates integration; its three stale executions are historical evidence, not current behavior.
 * **Late arrivals are never executed.** An expired command is dropped and reported; it is never run late "to recover". A datagram that never arrives produces *no* local record. The analysis reports it as **missing**, never as late.
 * **Overshoot is not lateness.** A command that arrived in time but fired slightly after `target_local` is `EXECUTED`, and its `overshoot_us = local_exec − target_local` is recorded.
 
@@ -126,7 +126,7 @@ Every expired command was dropped and explicitly reported to the server. None wa
 
 ### 7.1 Setup
 
-This is one real localhost run: `python run_baseline.py --clients 4 --commands 1 --repeat 1 --seed 3`. There is one server on UDP 5600 and four clients. Each client has a simulated clock skew so the offset estimator does real work. This walkthrough follows client **c2**, whose clock is **104.8 ms behind** the server, so its true offset is ≈ +104.8 ms. All times are µs since the Unix epoch. "Δ" is relative to the server issuing the command, at 1797634857527884.
+Historical pre-integration wire-format example (for current sizes, see [Member 1 wire-format amendment](../member1-rfc-section4.md)). This is one real localhost run: `python run_baseline.py --clients 4 --commands 1 --repeat 1 --seed 3`. There is one server on UDP 5600 and four clients. Each client has a simulated clock skew so the offset estimator does real work. This walkthrough follows client **c2**, whose clock is **104.8 ms behind** the server, so its true offset is ≈ +104.8 ms. All times are µs since the Unix epoch. "Δ" is relative to the server issuing the command, at 1797634857527884.
 
 ### 7.2 Registration (INIT)
 

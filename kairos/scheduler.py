@@ -157,7 +157,7 @@ class DeadlineScheduler:
         self.session: Optional[int] = None
 
     # -- session handling -------------------------------------------------------
-    def set_session(self, session: int) -> List[Record]:
+    def set_session(self, session: Optional[int]) -> List[Record]:
         """Adopt a new session id; queued commands of the old one are cancelled."""
         if session == self.session:
             return []
@@ -227,7 +227,7 @@ class DeadlineScheduler:
 
 
 def mono_us() -> int:
-    return time.monotonic_ns() // 1000
+    return time.perf_counter_ns() // 1000
 
 
 class SchedulerRunner:
@@ -248,14 +248,15 @@ class SchedulerRunner:
                  on_outcome: Callable[[Record], None],
                  ready_fn: Callable[[], bool] = lambda: True,
                  mono_fn: Callable[[], int] = mono_us,
-                 spin_margin_us: int = SPIN_MARGIN_US):
-        self.core = DeadlineScheduler()
+                 spin_margin_us: int = SPIN_MARGIN_US, remember: int = 4096):
+        self.core = DeadlineScheduler(remember=remember)
         self.local_fn, self.offset_fn, self.ready_fn = local_fn, offset_fn, ready_fn
         self.mono_fn = mono_fn
         self.on_outcome = on_outcome
         self.spin_margin_us = spin_margin_us
         self.cv = threading.Condition()
         self._running = False
+        self._generation = 0
         self._thread: Optional[threading.Thread] = None
 
     # -- lifecycle ---------------------------------------------------------------
@@ -278,8 +279,10 @@ class SchedulerRunner:
         return leftovers
 
     # -- called from the receive thread -------------------------------------------
-    def set_session(self, session: int):
+    def set_session(self, session: Optional[int]):
         with self.cv:
+            if self.core.session != session:
+                self._generation += 1
             cancelled = self.core.set_session(session)
             self.cv.notify()
         for r in cancelled:
@@ -315,9 +318,17 @@ class SchedulerRunner:
                     self.cv.wait((wait_us - self.spin_margin_us) / 1e6)
                     continue
                 cmd = self.core.pop_next()
+                generation = self._generation
             # fine-grained spin outside the lock for sub-ms precision
-            while self.mono_fn() < cmd.target_mono_us:
+            while (self._running and generation == self._generation
+                   and self.mono_fn() < cmd.target_mono_us):
                 pass
-            local_exec = self.local_fn()
-            self.on_outcome(Record(cmd, Outcome.EXECUTED, local_exec_us=local_exec,
-                                   offset_exec_us=self.offset_fn()))
+            with self.cv:
+                if not self._running or generation != self._generation:
+                    rec = Record(cmd, Outcome.CANCELLED, note="session reset or shutdown")
+                elif not self.ready_fn():
+                    rec = Record(cmd, Outcome.REJECTED_NOT_READY, note="sync expired before firing")
+                else:
+                    rec = Record(cmd, Outcome.EXECUTED, local_exec_us=self.local_fn(),
+                                 offset_exec_us=self.offset_fn())
+            self.on_outcome(rec)

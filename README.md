@@ -331,3 +331,23 @@ K-Means (k = 2) scored 0.6695 on silhouette across the 5,000-booking pool. DBSCA
 - The regression model overfits (train R² well above CV R²); it is chosen because its CV error is still the lowest of the four models. Prices above about 250 are the hardest to predict.
 - Agglomerative clustering and DBSCAN cannot assign new bookings, so the live segment uses K-Means.
 - Clustering scores are internal measures of separation within the cohort, not validation against true labels.
+
+
+## Phase 2 — Member 1 protocol/server update
+
+See [wire-format amendment and Mini-RFC section 4](docs/member1-rfc-section4.md).
+All clients and the server must use the updated body formats together. The 16-byte
+header and message type codes are unchanged. Explicit session and readiness checks
+now precede command issuance and execution. Missing confirmations are separated
+from explicitly reported late drops. The RWO filter is unchanged; Member 3’s dedicated scheduler provides monotonic deadlines and offset snapshots. The baseline runner and analysis script remain in use. The client defaults to a full filter window (8 samples), with an explicit --min-sync-samples override.
+
+Validation:
+```bash
+python -m unittest discover -s tests -v
+python run_baseline.py --clients 4 --commands 50 --repeat 5 --lead-ms 500 --tolerance-ms 5
+```
+
+On a Linux machine with tcpdump installed and capture permissions, add
+`--pcap --capture-if lo` to the baseline command. Ensure real capture files are
+present and nonempty (the runner silently skips capture if tcpdump is absent).
+Keep the failing and passing runs; do not replace failed measurement evidence.
