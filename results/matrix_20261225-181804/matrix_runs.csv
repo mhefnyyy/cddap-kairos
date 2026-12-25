@@ -1,0 +1,6 @@
+profile,seed,pass,commands,complete,divergence_min_ms,divergence_median_ms,divergence_max_ms,target_error_median_ms,target_error_p95_ms,target_error_max_ms,offset_error_median_ms,rtt_mean_ms,rtt_variance_ms2,executed,confirm_lost,late_dropped,command_lost,rejected,unexplained,loss_pct,pcap_bytes,run
+baseline,1,True,5,5,0.179,0.362,3.295,0.209,58.735,61.785,0.204,5.555,90.824,20,0,0,0,0,0,0.000,63238,baseline_20261225-181804_seed1
+symmetric_delay,1,False,5,5,0.349,1.280,3.202,1.611,23.533,23.652,0.474,112.148,339.899,20,0,0,0,0,0,0.000,64646,symmetric_delay_20261225-181816_seed1
+high_jitter,1,True,5,5,4.251,6.205,11.483,1.675,6.264,6.520,1.756,85.018,301.590,20,0,0,0,0,0,0.000,66740,high_jitter_20261225-181829_seed1
+bursty_loss,1,True,5,5,0.053,0.128,0.138,0.096,0.174,0.182,0.146,0.673,0.062,20,0,0,0,0,0,1.085,66554,bursty_loss_20261225-181841_seed1
+late_loss,1,True,5,4,12.288,23.279,83.771,13.075,37.308,59.207,11.736,390.636,14951.112,19,0,1,0,0,0,0.478,65580,late_loss_20261225-181852_seed1

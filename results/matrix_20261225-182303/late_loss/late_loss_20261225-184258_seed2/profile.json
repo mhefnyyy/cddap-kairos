@@ -1,0 +1,27 @@
+{
+  "profile": "late_loss",
+  "title": "Late arrivals + loss",
+  "netem": "delay 200ms 150ms loss 5% 10%",
+  "netem_applied": [
+    "+ tc qdisc add dev lo root netem delay 200ms 150ms loss 5% 10% seed 2",
+    "qdisc netem 8018: root refcnt 2 limit 1000 delay 200ms  150ms loss 5% 10% seed 2"
+  ],
+  "tolerance_ms": null,
+  "criterion": "late_drop",
+  "allow_loss": true,
+  "supplementary": true,
+  "seed": 2,
+  "skews_ms": [
+    0.0,
+    182.4,
+    179.1,
+    -177.4
+  ],
+  "clients": 4,
+  "commands": 50,
+  "lead_ms": 300,
+  "interval_ms": 1000,
+  "interface": "lo",
+  "server_exit_code": 1,
+  "pcap_bytes": 425218
+}

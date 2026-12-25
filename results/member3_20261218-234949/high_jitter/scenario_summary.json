@@ -1,0 +1,172 @@
+{
+  "scenario": "High jitter (delay 40ms 20ms)",
+  "tolerance_ms": 25.0,
+  "runs": 5,
+  "total_commands": 250,
+  "runs_within_tolerance": 5,
+  "worst_divergence_ms_across_runs": {
+    "min": 0.144,
+    "median": 0.171,
+    "max": 16.917
+  },
+  "worst_abs_target_error_ms_across_runs": {
+    "min": 0.148,
+    "median": 0.175,
+    "max": 16.982
+  },
+  "late_drops_total": 0,
+  "missing_outcomes_total": 0,
+  "pcaps": 5,
+  "per_run": [
+    {
+      "dir": "baseline_20261218-234954_seed1",
+      "seed": 1,
+      "server_pass": true,
+      "commands": 50,
+      "complete_commands": 50,
+      "executions_confirmed": 200,
+      "late_drops": 0,
+      "missing_outcomes": 0,
+      "divergence_ms": {
+        "min": 0.0,
+        "median": 0.002,
+        "max": 0.156
+      },
+      "abs_target_error_ms": {
+        "min": 0.003,
+        "median": 0.005,
+        "max": 0.16
+      },
+      "overshoot_ms": {
+        "min": 0.002,
+        "median": 0.004,
+        "max": 0.16
+      },
+      "client_status_counts": {
+        "EXECUTED": 200
+      },
+      "pcap_bytes": 393154,
+      "within_tolerance": true
+    },
+    {
+      "dir": "baseline_20261218-235051_seed2",
+      "seed": 2,
+      "server_pass": true,
+      "commands": 50,
+      "complete_commands": 50,
+      "executions_confirmed": 200,
+      "late_drops": 0,
+      "missing_outcomes": 0,
+      "divergence_ms": {
+        "min": 0.0,
+        "median": 0.003,
+        "max": 0.144
+      },
+      "abs_target_error_ms": {
+        "min": 0.003,
+        "median": 0.005,
+        "max": 0.148
+      },
+      "overshoot_ms": {
+        "min": 0.001,
+        "median": 0.004,
+        "max": 0.148
+      },
+      "client_status_counts": {
+        "EXECUTED": 200
+      },
+      "pcap_bytes": 392126,
+      "within_tolerance": true
+    },
+    {
+      "dir": "baseline_20261218-235148_seed3",
+      "seed": 3,
+      "server_pass": true,
+      "commands": 50,
+      "complete_commands": 50,
+      "executions_confirmed": 200,
+      "late_drops": 0,
+      "missing_outcomes": 0,
+      "divergence_ms": {
+        "min": 0.0,
+        "median": 0.014,
+        "max": 16.917
+      },
+      "abs_target_error_ms": {
+        "min": 0.003,
+        "median": 0.018,
+        "max": 16.982
+      },
+      "overshoot_ms": {
+        "min": 0.002,
+        "median": 0.005,
+        "max": 16.982
+      },
+      "client_status_counts": {
+        "EXECUTED": 200
+      },
+      "pcap_bytes": 390352,
+      "within_tolerance": true
+    },
+    {
+      "dir": "baseline_20261218-235245_seed4",
+      "seed": 4,
+      "server_pass": true,
+      "commands": 50,
+      "complete_commands": 50,
+      "executions_confirmed": 200,
+      "late_drops": 0,
+      "missing_outcomes": 0,
+      "divergence_ms": {
+        "min": 0.0,
+        "median": 0.002,
+        "max": 0.171
+      },
+      "abs_target_error_ms": {
+        "min": 0.004,
+        "median": 0.005,
+        "max": 0.175
+      },
+      "overshoot_ms": {
+        "min": 0.001,
+        "median": 0.004,
+        "max": 0.175
+      },
+      "client_status_counts": {
+        "EXECUTED": 200
+      },
+      "pcap_bytes": 391828,
+      "within_tolerance": true
+    },
+    {
+      "dir": "baseline_20261218-235342_seed5",
+      "seed": 5,
+      "server_pass": true,
+      "commands": 50,
+      "complete_commands": 50,
+      "executions_confirmed": 200,
+      "late_drops": 0,
+      "missing_outcomes": 0,
+      "divergence_ms": {
+        "min": 0.0,
+        "median": 0.002,
+        "max": 0.572
+      },
+      "abs_target_error_ms": {
+        "min": 0.003,
+        "median": 0.005,
+        "max": 0.575
+      },
+      "overshoot_ms": {
+        "min": 0.002,
+        "median": 0.004,
+        "max": 0.575
+      },
+      "client_status_counts": {
+        "EXECUTED": 200
+      },
+      "pcap_bytes": 390754,
+      "within_tolerance": true
+    }
+  ]
+}

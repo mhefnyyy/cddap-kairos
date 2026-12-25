@@ -1,0 +1,36 @@
+[server +   0.000s] KAIROS/1 time authority listening on 0.0.0.0:5600 (seed=1, epoch=1159412899704728568, waiting for 4 clients)
+[server +   0.462s] HELLO from ('127.0.0.1', 44597) -> assigned node_id=1 (1/4 clients)
+[server +   0.610s] HELLO from ('127.0.0.1', 40911) -> assigned node_id=2 (2/4 clients)
+[server +   0.658s] HELLO from ('127.0.0.1', 43541) -> assigned node_id=3 (3/4 clients)
+[server +   0.695s] HELLO from ('127.0.0.1', 36127) -> assigned node_id=4 (4/4 clients)
+[server +   0.695s] all clients joined; warm-up 2.0s of clock sync
+[server +   2.789s] cmd 1: EXECUTE_AT broadcast, target in 500 ms
+[server +   3.291s] cmd 1: node 3 executed at target+0.617 ms (offset=-138.573 ms, rtt=5.264 ms)
+[server +   3.293s] cmd 1: node 1 executed at target+0.386 ms (offset=+0.262 ms, rtt=4.760 ms)
+[server +   3.293s] cmd 1: node 4 executed at target+0.439 ms (offset=-105.289 ms, rtt=4.707 ms)
+[server +   3.294s] cmd 1: node 2 executed at target+0.426 ms (offset=+146.680 ms, rtt=5.873 ms)
+[server +   3.800s] cmd 2: EXECUTE_AT broadcast, target in 500 ms
+[server +   4.360s] cmd 2: node 4 executed at target+58.691 ms (offset=-105.408 ms, rtt=10.916 ms)
+[server +   4.360s] cmd 2: node 3 executed at target+59.139 ms (offset=-138.596 ms, rtt=8.708 ms)
+[server +   4.361s] cmd 2: node 1 executed at target+58.634 ms (offset=+0.144 ms, rtt=7.924 ms)
+[server +   4.362s] cmd 2: node 2 executed at target+61.933 ms (offset=+146.448 ms, rtt=9.276 ms)
+[server +   4.810s] cmd 3: EXECUTE_AT broadcast, target in 500 ms
+[server +   5.301s] cmd 3: node 3 executed at target+0.126 ms (offset=-138.590 ms, rtt=4.024 ms)
+[server +   5.302s] cmd 3: node 4 executed at target+0.095 ms (offset=-105.116 ms, rtt=6.278 ms)
+[server +   5.302s] cmd 3: node 2 executed at target+0.100 ms (offset=+146.327 ms, rtt=5.344 ms)
+[server +   5.302s] cmd 3: node 1 executed at target+0.113 ms (offset=+0.215 ms, rtt=3.212 ms)
+[server +   5.812s] cmd 4: EXECUTE_AT broadcast, target in 500 ms
+[server +   6.311s] cmd 4: node 4 executed at target+0.063 ms (offset=-104.720 ms, rtt=4.090 ms)
+[server +   6.311s] cmd 4: node 2 executed at target+0.167 ms (offset=+146.719 ms, rtt=2.488 ms)
+[server +   6.311s] cmd 4: node 1 executed at target+0.041 ms (offset=-0.009 ms, rtt=0.703 ms)
+[server +   6.311s] cmd 4: node 3 executed at target+0.104 ms (offset=-138.661 ms, rtt=3.091 ms)
+[server +   6.825s] cmd 5: EXECUTE_AT broadcast, target in 500 ms
+[server +   7.324s] cmd 5: node 3 executed at target+0.052 ms (offset=-138.781 ms, rtt=1.632 ms)
+[server +   7.324s] cmd 5: node 4 executed at target+0.048 ms (offset=-105.364 ms, rtt=3.144 ms)
+[server +   7.324s] cmd 5: node 2 executed at target+0.085 ms (offset=+146.463 ms, rtt=3.556 ms)
+[server +   7.325s] cmd 5: node 1 executed at target+0.093 ms (offset=+0.081 ms, rtt=7.049 ms)
+[server +   9.457s] ============================================================
+[server +   9.458s] commands=5 clients=4 misses=0
+[server +   9.458s] execution_divergence_ms  min=0.031 median=0.126 max=3.299
+[server +   9.458s] RESULT: PASS (acceptance: divergence <= 5.0 ms, all confirms received)
+[server +   9.458s] outputs in /tmp/work/results/matrix_20261225-181804/baseline/baseline_20261225-181804_seed1

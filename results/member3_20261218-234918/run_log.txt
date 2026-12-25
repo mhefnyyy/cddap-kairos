@@ -1,0 +1,49 @@
+== KAIROS/1 Member 3 experiments, 20261218-234918 ==
+netem available on lo
+date: 2026-12-18T23:49:18+0000
+uname: Linux 843536813b4b 7.0.14-linuxkit #1 SMP PREEMPT_DYNAMIC Thu Sep 24 15:21:18 UTC 2026 x86_64 GNU/Linux
+python: Python 3.12.16
+git: b84d81d0835e86d9287e4d067b6cfdb58fa2ad94 1 dirty files
+tc: tc utility, iproute2-6.15.0, libbpf 1.5.0
+tcpdump: tcpdump version 4.99.5
+iface: lo  runs: 1  commands: 5  seed: 1  no_netem: 0
+netem randomness: kernel PRNG (not seeded by --seed; application seed only controls skews/leads)
+
+== 1/4 unit tests ==
+unit tests: OK
+Ran 29 tests in 0.872s
+
+OK
+
+== 2/4 controlled late-arrival test (no impairment) ==
+outputs in /work/results/member3_20261218-234918/late_arrival
+LATE-ARRIVAL TEST: PASS
+
+== 3/4 high jitter: 1 runs x 5 commands ==
++ tc qdisc add dev lo root netem delay 40ms 20ms
+qdisc netem 8002: root refcnt 2 limit 1000 delay 40ms  20ms seed 4336651693548908769
++ run_baseline.py --clients 4 --commands 5 --repeat 1 --seed 1 --lead-ms 500 --tolerance-ms 25 --pcap --capture-if lo --results-root /work/results/member3_20261218-234918/high_jitter
+=== run 1/1: seed=1 outdir=/work/results/member3_20261218-234918/high_jitter/baseline_20261218-234923_seed1 ===
+[server +   9.452s] RESULT: PASS (acceptance: divergence <= 25.0 ms, all confirms received)
+================ BASELINE SUMMARY ================
+seed=1 pass=True divergence(ms) min=0.001 median=0.002 max=0.017 misses=0
+worst-case divergence over 1 run(s): min=0.017 median=0.017 max=0.017 ms
+BASELINE SCENARIO: PASS
+
+== 4/4 controlled late-arrival test under high jitter ==
+outputs in /work/results/member3_20261218-234918/late_arrival_high_jitter
+LATE-ARRIVAL TEST: PASS
+[cleanup] netem cleared on lo
+
+== summary ==
+## High jitter (delay 40ms 20ms) (tolerance ±25 ms)
+
+| Run | Seed | Cmds | Complete | Late drops | Missing | Divergence min/med/max (ms) | \|Target error\| min/med/max (ms) | PCAP | Within tol. |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 5 | 5 | 0 | 0 | 0.001 / 0.002 / 0.017 | 0.004 / 0.005 / 0.022 | yes | yes |
+
+Across 1 runs (5 commands): worst divergence per run min/median/max = 0.017 / 0.017 / 0.017 ms; worst |target error| per run = 0.022 / 0.022 / 0.022 ms; late drops 0; missing outcomes 0; PCAPs 1; runs within tolerance 1/1.
+
+
+DONE. Send this file back:  /work/results/member3_20261218-234918.tar.gz  (92K)
+[cleanup] netem cleared on lo

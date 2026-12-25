@@ -1,0 +1,1654 @@
+[
+  {
+    "profile": "baseline",
+    "title": "Baseline",
+    "netem": "none",
+    "tolerance_ms": 5.0,
+    "criterion": "divergence",
+    "supplementary": false,
+    "runs": 5,
+    "runs_passed": 5,
+    "commands": 250,
+    "opportunities": 1000,
+    "outcomes": {
+      "executed": 1000,
+      "confirm_lost": 0,
+      "late_dropped": 0,
+      "command_lost": 0,
+      "rejected": 0,
+      "unexplained": 0
+    },
+    "duplicates": 0,
+    "divergence_ms": {
+      "min": 0.0,
+      "median": 0.1045,
+      "max": 0.409
+    },
+    "divergence_p95_ms": 0.263,
+    "abs_target_error_ms": {
+      "min": 0.0,
+      "median": 0.11,
+      "max": 13.071
+    },
+    "abs_target_error_p95_ms": 0.241,
+    "worst_divergence_per_run_ms": {
+      "min": 0.251,
+      "median": 0.349,
+      "max": 0.409
+    },
+    "worst_target_error_per_run_ms": {
+      "min": 0.257,
+      "median": 1.519,
+      "max": 13.071
+    },
+    "late_by_ms": null,
+    "offset_error_median_ms": {
+      "min": 0.125,
+      "median": 0.152,
+      "max": 0.173
+    },
+    "rtt_mean_ms": {
+      "min": 0.695600465116279,
+      "median": 0.7402972972972973,
+      "max": 0.8619148837209302
+    },
+    "rtt_variance_ms2": {
+      "min": 0.06577299990676042,
+      "median": 0.27600742326389766,
+      "max": 0.397411750109873
+    },
+    "loss_pct": 0.0,
+    "pcaps": 5,
+    "failures": [],
+    "per_run": [
+      {
+        "run": "baseline_20261225-182303_seed1",
+        "profile": "baseline",
+        "title": "Baseline",
+        "netem": "none",
+        "seed": 1,
+        "tolerance_ms": 5.0,
+        "criterion": "divergence",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.011,
+          "median": 0.1285,
+          "max": 0.374
+        },
+        "reported_divergence_ms": {
+          "min": 0.001,
+          "median": 0.0245,
+          "max": 0.169
+        },
+        "abs_target_error_ms": {
+          "min": 0.001,
+          "median": 0.1155,
+          "max": 1.519
+        },
+        "abs_target_error_p95_ms": 0.27,
+        "overshoot_max_ms": 0.459,
+        "offset_error_median_ms": 0.173,
+        "offset_error_p95_ms": 0.338,
+        "rtt_mean_ms": 0.8619148837209302,
+        "rtt_variance_ms2": 0.2903956499645214,
+        "rtt_stdev_ms": 0.5388837072732124,
+        "network": {
+          "sent": 4620,
+          "received": 4620,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 430372,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "baseline_20261225-182400_seed2",
+        "profile": "baseline",
+        "title": "Baseline",
+        "netem": "none",
+        "seed": 2,
+        "tolerance_ms": 5.0,
+        "criterion": "divergence",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.013,
+          "median": 0.10300000000000001,
+          "max": 0.251
+        },
+        "reported_divergence_ms": {
+          "min": 0.002,
+          "median": 0.01,
+          "max": 0.105
+        },
+        "abs_target_error_ms": {
+          "min": 0.002,
+          "median": 0.1135,
+          "max": 0.257
+        },
+        "abs_target_error_p95_ms": 0.214,
+        "overshoot_max_ms": 0.209,
+        "offset_error_median_ms": 0.152,
+        "offset_error_p95_ms": 0.251,
+        "rtt_mean_ms": 0.695600465116279,
+        "rtt_variance_ms2": 0.06577299990676042,
+        "rtt_stdev_ms": 0.25646247270655487,
+        "network": {
+          "sent": 4620,
+          "received": 4620,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 430372,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "baseline_20261225-182456_seed3",
+        "profile": "baseline",
+        "title": "Baseline",
+        "netem": "none",
+        "seed": 3,
+        "tolerance_ms": 5.0,
+        "criterion": "divergence",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.021,
+          "median": 0.121,
+          "max": 0.349
+        },
+        "reported_divergence_ms": {
+          "min": 0.001,
+          "median": 0.011,
+          "max": 0.328
+        },
+        "abs_target_error_ms": {
+          "min": 0.0,
+          "median": 0.101,
+          "max": 0.439
+        },
+        "abs_target_error_p95_ms": 0.205,
+        "overshoot_max_ms": 0.399,
+        "offset_error_median_ms": 0.145,
+        "offset_error_p95_ms": 0.249,
+        "rtt_mean_ms": 0.7402972972972973,
+        "rtt_variance_ms2": 0.27600742326389766,
+        "rtt_stdev_ms": 0.5253640863857156,
+        "network": {
+          "sent": 4612,
+          "received": 4612,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 429652,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "baseline_20261225-182553_seed4",
+        "profile": "baseline",
+        "title": "Baseline",
+        "netem": "none",
+        "seed": 4,
+        "tolerance_ms": 5.0,
+        "criterion": "divergence",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.0,
+          "median": 0.0915,
+          "max": 0.409
+        },
+        "reported_divergence_ms": {
+          "min": 0.001,
+          "median": 0.010499999999999999,
+          "max": 0.329
+        },
+        "abs_target_error_ms": {
+          "min": 0.001,
+          "median": 0.085,
+          "max": 13.071
+        },
+        "abs_target_error_p95_ms": 0.235,
+        "overshoot_max_ms": 13.102,
+        "offset_error_median_ms": 0.125,
+        "offset_error_p95_ms": 0.253,
+        "rtt_mean_ms": 0.7020657036346691,
+        "rtt_variance_ms2": 0.397411750109873,
+        "rtt_stdev_ms": 0.6304060200457107,
+        "network": {
+          "sent": 4612,
+          "received": 4612,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 429652,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "baseline_20261225-182650_seed5",
+        "profile": "baseline",
+        "title": "Baseline",
+        "netem": "none",
+        "seed": 5,
+        "tolerance_ms": 5.0,
+        "criterion": "divergence",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.031,
+          "median": 0.099,
+          "max": 0.344
+        },
+        "reported_divergence_ms": {
+          "min": 0.002,
+          "median": 0.010499999999999999,
+          "max": 0.195
+        },
+        "abs_target_error_ms": {
+          "min": 0.003,
+          "median": 0.1305,
+          "max": 2.079
+        },
+        "abs_target_error_p95_ms": 0.25,
+        "overshoot_max_ms": 2.202,
+        "offset_error_median_ms": 0.166,
+        "offset_error_p95_ms": 0.258,
+        "rtt_mean_ms": 0.7507879776328052,
+        "rtt_variance_ms2": 0.09414879335033687,
+        "rtt_stdev_ms": 0.30683675358460055,
+        "network": {
+          "sent": 4612,
+          "received": 4612,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 429652,
+        "failures": [],
+        "pass": true
+      }
+    ]
+  },
+  {
+    "profile": "symmetric_delay",
+    "title": "Symmetric delay",
+    "netem": "delay 50ms",
+    "tolerance_ms": 15.0,
+    "criterion": "target_error",
+    "supplementary": false,
+    "runs": 5,
+    "runs_passed": 5,
+    "commands": 250,
+    "opportunities": 1000,
+    "outcomes": {
+      "executed": 1000,
+      "confirm_lost": 0,
+      "late_dropped": 0,
+      "command_lost": 0,
+      "rejected": 0,
+      "unexplained": 0
+    },
+    "duplicates": 0,
+    "divergence_ms": {
+      "min": 0.007,
+      "median": 0.144,
+      "max": 1.142
+    },
+    "divergence_p95_ms": 0.479,
+    "abs_target_error_ms": {
+      "min": 0.0,
+      "median": 0.073,
+      "max": 1.069
+    },
+    "abs_target_error_p95_ms": 0.318,
+    "worst_divergence_per_run_ms": {
+      "min": 0.29,
+      "median": 0.533,
+      "max": 1.142
+    },
+    "worst_target_error_per_run_ms": {
+      "min": 0.371,
+      "median": 0.555,
+      "max": 1.069
+    },
+    "late_by_ms": null,
+    "offset_error_median_ms": {
+      "min": 0.047,
+      "median": 0.1035,
+      "max": 0.167
+    },
+    "rtt_mean_ms": {
+      "min": 100.8798838619403,
+      "median": 101.26706267539757,
+      "max": 101.59414985994397
+    },
+    "rtt_variance_ms2": {
+      "min": 0.1880418209335929,
+      "median": 0.5099406988305125,
+      "max": 22.312150031619034
+    },
+    "loss_pct": 0.0,
+    "pcaps": 5,
+    "failures": [],
+    "per_run": [
+      {
+        "run": "symmetric_delay_20261225-182747_seed1",
+        "profile": "symmetric_delay",
+        "title": "Symmetric delay",
+        "netem": "delay 50ms",
+        "seed": 1,
+        "tolerance_ms": 15.0,
+        "criterion": "target_error",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.026,
+          "median": 0.134,
+          "max": 0.832
+        },
+        "reported_divergence_ms": {
+          "min": 0.002,
+          "median": 0.009,
+          "max": 0.838
+        },
+        "abs_target_error_ms": {
+          "min": 0.001,
+          "median": 0.068,
+          "max": 0.69
+        },
+        "abs_target_error_p95_ms": 0.301,
+        "overshoot_max_ms": 0.872,
+        "offset_error_median_ms": 0.091,
+        "offset_error_p95_ms": 0.236,
+        "rtt_mean_ms": 101.26706267539757,
+        "rtt_variance_ms2": 22.312150031619034,
+        "rtt_stdev_ms": 4.723573862195767,
+        "network": {
+          "sent": 4600,
+          "received": 4600,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 428540,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "symmetric_delay_20261225-182844_seed2",
+        "profile": "symmetric_delay",
+        "title": "Symmetric delay",
+        "netem": "delay 50ms",
+        "seed": 2,
+        "tolerance_ms": 15.0,
+        "criterion": "target_error",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.011,
+          "median": 0.2255,
+          "max": 0.533
+        },
+        "reported_divergence_ms": {
+          "min": 0.004,
+          "median": 0.052,
+          "max": 0.372
+        },
+        "abs_target_error_ms": {
+          "min": 0.001,
+          "median": 0.0945,
+          "max": 0.555
+        },
+        "abs_target_error_p95_ms": 0.347,
+        "overshoot_max_ms": 0.561,
+        "offset_error_median_ms": 0.1035,
+        "offset_error_p95_ms": 0.402,
+        "rtt_mean_ms": 101.59414985994397,
+        "rtt_variance_ms2": 0.5099406988305125,
+        "rtt_stdev_ms": 0.7141013225239906,
+        "network": {
+          "sent": 4607,
+          "received": 4607,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 429260,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "symmetric_delay_20261225-182941_seed3",
+        "profile": "symmetric_delay",
+        "title": "Symmetric delay",
+        "netem": "delay 50ms",
+        "seed": 3,
+        "tolerance_ms": 15.0,
+        "criterion": "target_error",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.007,
+          "median": 0.186,
+          "max": 0.522
+        },
+        "reported_divergence_ms": {
+          "min": 0.003,
+          "median": 0.041999999999999996,
+          "max": 0.202
+        },
+        "abs_target_error_ms": {
+          "min": 0.0,
+          "median": 0.1135,
+          "max": 0.458
+        },
+        "abs_target_error_p95_ms": 0.323,
+        "overshoot_max_ms": 0.353,
+        "offset_error_median_ms": 0.167,
+        "offset_error_p95_ms": 0.383,
+        "rtt_mean_ms": 101.4390834109972,
+        "rtt_variance_ms2": 0.4829205312532301,
+        "rtt_stdev_ms": 0.6949248385640205,
+        "network": {
+          "sent": 4612,
+          "received": 4612,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 429980,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "symmetric_delay_20261225-183038_seed4",
+        "profile": "symmetric_delay",
+        "title": "Symmetric delay",
+        "netem": "delay 50ms",
+        "seed": 4,
+        "tolerance_ms": 15.0,
+        "criterion": "target_error",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.012,
+          "median": 0.1035,
+          "max": 1.142
+        },
+        "reported_divergence_ms": {
+          "min": 0.002,
+          "median": 0.0135,
+          "max": 1.045
+        },
+        "abs_target_error_ms": {
+          "min": 0.0,
+          "median": 0.035,
+          "max": 1.069
+        },
+        "abs_target_error_p95_ms": 0.16,
+        "overshoot_max_ms": 1.065,
+        "offset_error_median_ms": 0.047,
+        "offset_error_p95_ms": 0.132,
+        "rtt_mean_ms": 100.8798838619403,
+        "rtt_variance_ms2": 0.1880418209335929,
+        "rtt_stdev_ms": 0.4336378914873479,
+        "network": {
+          "sent": 4609,
+          "received": 4609,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 429620,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "symmetric_delay_20261225-183135_seed5",
+        "profile": "symmetric_delay",
+        "title": "Symmetric delay",
+        "netem": "delay 50ms",
+        "seed": 5,
+        "tolerance_ms": 15.0,
+        "criterion": "target_error",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.02,
+          "median": 0.1145,
+          "max": 0.29
+        },
+        "reported_divergence_ms": {
+          "min": 0.002,
+          "median": 0.009,
+          "max": 0.141
+        },
+        "abs_target_error_ms": {
+          "min": 0.001,
+          "median": 0.0835,
+          "max": 0.371
+        },
+        "abs_target_error_p95_ms": 0.202,
+        "overshoot_max_ms": 0.353,
+        "offset_error_median_ms": 0.113,
+        "offset_error_p95_ms": 0.235,
+        "rtt_mean_ms": 100.98425758282781,
+        "rtt_variance_ms2": 4.733700268695418,
+        "rtt_stdev_ms": 2.175706843463847,
+        "network": {
+          "sent": 4612,
+          "received": 4612,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 429604,
+        "failures": [],
+        "pass": true
+      }
+    ]
+  },
+  {
+    "profile": "high_jitter",
+    "title": "High jitter",
+    "netem": "delay 40ms 20ms",
+    "tolerance_ms": 25.0,
+    "criterion": "target_error",
+    "supplementary": false,
+    "runs": 5,
+    "runs_passed": 5,
+    "commands": 250,
+    "opportunities": 1000,
+    "outcomes": {
+      "executed": 1000,
+      "confirm_lost": 0,
+      "late_dropped": 0,
+      "command_lost": 0,
+      "rejected": 0,
+      "unexplained": 0
+    },
+    "duplicates": 0,
+    "divergence_ms": {
+      "min": 1.048,
+      "median": 5.7905,
+      "max": 14.42
+    },
+    "divergence_p95_ms": 10.322,
+    "abs_target_error_ms": {
+      "min": 0.003,
+      "median": 1.8805,
+      "max": 8.74
+    },
+    "abs_target_error_p95_ms": 5.759,
+    "worst_divergence_per_run_ms": {
+      "min": 10.703,
+      "median": 12.276,
+      "max": 14.42
+    },
+    "worst_target_error_per_run_ms": {
+      "min": 7.844,
+      "median": 8.305,
+      "max": 8.74
+    },
+    "late_by_ms": null,
+    "offset_error_median_ms": {
+      "min": 1.8695,
+      "median": 1.914,
+      "max": 2.0324999999999998
+    },
+    "rtt_mean_ms": {
+      "min": 80.18253231055323,
+      "median": 80.63910992081975,
+      "max": 81.08251023255814
+    },
+    "rtt_variance_ms2": {
+      "min": 262.3450486731511,
+      "median": 270.01156072010184,
+      "max": 273.9922377161055
+    },
+    "loss_pct": 0.0,
+    "pcaps": 5,
+    "failures": [],
+    "per_run": [
+      {
+        "run": "high_jitter_20261225-183232_seed1",
+        "profile": "high_jitter",
+        "title": "High jitter",
+        "netem": "delay 40ms 20ms",
+        "seed": 1,
+        "tolerance_ms": 25.0,
+        "criterion": "target_error",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 1.048,
+          "median": 5.4795,
+          "max": 12.052
+        },
+        "reported_divergence_ms": {
+          "min": 0.003,
+          "median": 0.0245,
+          "max": 0.457
+        },
+        "abs_target_error_ms": {
+          "min": 0.019,
+          "median": 1.7385000000000002,
+          "max": 8.397
+        },
+        "abs_target_error_p95_ms": 5.652,
+        "overshoot_max_ms": 0.891,
+        "offset_error_median_ms": 1.8824999999999998,
+        "offset_error_p95_ms": 5.575,
+        "rtt_mean_ms": 81.08251023255814,
+        "rtt_variance_ms2": 262.3450486731511,
+        "rtt_stdev_ms": 16.19706913837041,
+        "network": {
+          "sent": 4623,
+          "received": 4623,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 430700,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "high_jitter_20261225-183329_seed2",
+        "profile": "high_jitter",
+        "title": "High jitter",
+        "netem": "delay 40ms 20ms",
+        "seed": 2,
+        "tolerance_ms": 25.0,
+        "criterion": "target_error",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 1.375,
+          "median": 5.7524999999999995,
+          "max": 12.276
+        },
+        "reported_divergence_ms": {
+          "min": 0.003,
+          "median": 0.022,
+          "max": 0.133
+        },
+        "abs_target_error_ms": {
+          "min": 0.048,
+          "median": 1.9335,
+          "max": 8.74
+        },
+        "abs_target_error_p95_ms": 4.935,
+        "overshoot_max_ms": 0.306,
+        "offset_error_median_ms": 2.0324999999999998,
+        "offset_error_p95_ms": 5.637,
+        "rtt_mean_ms": 80.99352091078067,
+        "rtt_variance_ms2": 273.9922377161055,
+        "rtt_stdev_ms": 16.552710887226464,
+        "network": {
+          "sent": 4627,
+          "received": 4627,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 431074,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "high_jitter_20261225-183426_seed3",
+        "profile": "high_jitter",
+        "title": "High jitter",
+        "netem": "delay 40ms 20ms",
+        "seed": 3,
+        "tolerance_ms": 25.0,
+        "criterion": "target_error",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 1.627,
+          "median": 5.6665,
+          "max": 14.42
+        },
+        "reported_divergence_ms": {
+          "min": 0.006,
+          "median": 0.019,
+          "max": 0.541
+        },
+        "abs_target_error_ms": {
+          "min": 0.009,
+          "median": 1.8155000000000001,
+          "max": 8.305
+        },
+        "abs_target_error_p95_ms": 6.188,
+        "overshoot_max_ms": 0.562,
+        "offset_error_median_ms": 1.8695,
+        "offset_error_p95_ms": 6.026,
+        "rtt_mean_ms": 80.2243842936803,
+        "rtt_variance_ms2": 271.83468716969753,
+        "rtt_stdev_ms": 16.48740995941138,
+        "network": {
+          "sent": 4628,
+          "received": 4628,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 431008,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "high_jitter_20261225-183523_seed4",
+        "profile": "high_jitter",
+        "title": "High jitter",
+        "netem": "delay 40ms 20ms",
+        "seed": 4,
+        "tolerance_ms": 25.0,
+        "criterion": "target_error",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 1.106,
+          "median": 6.061999999999999,
+          "max": 10.703
+        },
+        "reported_divergence_ms": {
+          "min": 0.004,
+          "median": 0.0185,
+          "max": 0.727
+        },
+        "abs_target_error_ms": {
+          "min": 0.014,
+          "median": 1.837,
+          "max": 7.844
+        },
+        "abs_target_error_p95_ms": 5.182,
+        "overshoot_max_ms": 0.762,
+        "offset_error_median_ms": 1.914,
+        "offset_error_p95_ms": 5.538,
+        "rtt_mean_ms": 80.63910992081975,
+        "rtt_variance_ms2": 270.01156072010184,
+        "rtt_stdev_ms": 16.43202850289951,
+        "network": {
+          "sent": 4618,
+          "received": 4618,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 430160,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "high_jitter_20261225-183620_seed5",
+        "profile": "high_jitter",
+        "title": "High jitter",
+        "netem": "delay 40ms 20ms",
+        "seed": 5,
+        "tolerance_ms": 25.0,
+        "criterion": "target_error",
+        "allow_loss": false,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 50,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 200,
+          "confirm_lost": 0,
+          "late_dropped": 0,
+          "command_lost": 0,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 1.876,
+          "median": 5.941,
+          "max": 14.207
+        },
+        "reported_divergence_ms": {
+          "min": 0.005,
+          "median": 0.017,
+          "max": 0.125
+        },
+        "abs_target_error_ms": {
+          "min": 0.003,
+          "median": 2.0694999999999997,
+          "max": 8.127
+        },
+        "abs_target_error_p95_ms": 6.08,
+        "overshoot_max_ms": 0.467,
+        "offset_error_median_ms": 2.016,
+        "offset_error_p95_ms": 6.226,
+        "rtt_mean_ms": 80.18253231055323,
+        "rtt_variance_ms2": 268.14270554230797,
+        "rtt_stdev_ms": 16.375063527886173,
+        "network": {
+          "sent": 4625,
+          "received": 4625,
+          "loss_pct": 0.0
+        },
+        "pcap_bytes": 430466,
+        "failures": [],
+        "pass": true
+      }
+    ]
+  },
+  {
+    "profile": "bursty_loss",
+    "title": "Bursty loss",
+    "netem": "loss 5% 10%",
+    "tolerance_ms": 15.0,
+    "criterion": "target_error",
+    "supplementary": false,
+    "runs": 5,
+    "runs_passed": 5,
+    "commands": 250,
+    "opportunities": 1000,
+    "outcomes": {
+      "executed": 974,
+      "confirm_lost": 18,
+      "late_dropped": 0,
+      "command_lost": 8,
+      "rejected": 0,
+      "unexplained": 0
+    },
+    "duplicates": 0,
+    "divergence_ms": {
+      "min": 0.008,
+      "median": 0.105,
+      "max": 0.301
+    },
+    "divergence_p95_ms": 0.211,
+    "abs_target_error_ms": {
+      "min": 0.0,
+      "median": 0.112,
+      "max": 0.319
+    },
+    "abs_target_error_p95_ms": 0.212,
+    "worst_divergence_per_run_ms": {
+      "min": 0.199,
+      "median": 0.285,
+      "max": 0.301
+    },
+    "worst_target_error_per_run_ms": {
+      "min": 0.197,
+      "median": 0.307,
+      "max": 0.319
+    },
+    "late_by_ms": null,
+    "offset_error_median_ms": {
+      "min": 0.114,
+      "median": 0.16,
+      "max": 0.165
+    },
+    "rtt_mean_ms": {
+      "min": 0.597532057416268,
+      "median": 0.7341020019065777,
+      "max": 0.7617587195413282
+    },
+    "rtt_variance_ms2": {
+      "min": 0.04531162122112589,
+      "median": 0.06432690761277025,
+      "max": 0.6267750430737546
+    },
+    "loss_pct": 1.2390384363683957,
+    "pcaps": 5,
+    "failures": [],
+    "per_run": [
+      {
+        "run": "bursty_loss_20261225-183717_seed1",
+        "profile": "bursty_loss",
+        "title": "Bursty loss",
+        "netem": "loss 5% 10%",
+        "seed": 1,
+        "tolerance_ms": 15.0,
+        "criterion": "target_error",
+        "allow_loss": true,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 48,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 193,
+          "confirm_lost": 5,
+          "late_dropped": 0,
+          "command_lost": 2,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.024,
+          "median": 0.0935,
+          "max": 0.279
+        },
+        "reported_divergence_ms": {
+          "min": 0.001,
+          "median": 0.009,
+          "max": 0.147
+        },
+        "abs_target_error_ms": {
+          "min": 0.002,
+          "median": 0.119,
+          "max": 0.319
+        },
+        "abs_target_error_p95_ms": 0.224,
+        "overshoot_max_ms": 0.481,
+        "offset_error_median_ms": 0.159,
+        "offset_error_p95_ms": 0.251,
+        "rtt_mean_ms": 0.7617587195413282,
+        "rtt_variance_ms2": 0.6267750430737546,
+        "rtt_stdev_ms": 0.7916912548928114,
+        "network": {
+          "sent": 4584,
+          "received": 4526,
+          "loss_pct": 1.2652705061082024
+        },
+        "pcap_bytes": 421406,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "bursty_loss_20261225-183814_seed2",
+        "profile": "bursty_loss",
+        "title": "Bursty loss",
+        "netem": "loss 5% 10%",
+        "seed": 2,
+        "tolerance_ms": 15.0,
+        "criterion": "target_error",
+        "allow_loss": true,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 49,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 198,
+          "confirm_lost": 1,
+          "late_dropped": 0,
+          "command_lost": 1,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.008,
+          "median": 0.088,
+          "max": 0.199
+        },
+        "reported_divergence_ms": {
+          "min": 0.001,
+          "median": 0.008,
+          "max": 0.093
+        },
+        "abs_target_error_ms": {
+          "min": 0.009,
+          "median": 0.114,
+          "max": 0.247
+        },
+        "abs_target_error_p95_ms": 0.205,
+        "overshoot_max_ms": 0.164,
+        "offset_error_median_ms": 0.16,
+        "offset_error_p95_ms": 0.252,
+        "rtt_mean_ms": 0.7462239382239382,
+        "rtt_variance_ms2": 0.09883340062387264,
+        "rtt_stdev_ms": 0.31437779919051634,
+        "network": {
+          "sent": 4568,
+          "received": 4503,
+          "loss_pct": 1.4229422066549913
+        },
+        "pcap_bytes": 419111,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "bursty_loss_20261225-183910_seed3",
+        "profile": "bursty_loss",
+        "title": "Bursty loss",
+        "netem": "loss 5% 10%",
+        "seed": 3,
+        "tolerance_ms": 15.0,
+        "criterion": "target_error",
+        "allow_loss": true,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 48,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 190,
+          "confirm_lost": 8,
+          "late_dropped": 0,
+          "command_lost": 2,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.012,
+          "median": 0.0965,
+          "max": 0.286
+        },
+        "reported_divergence_ms": {
+          "min": 0.001,
+          "median": 0.007,
+          "max": 0.085
+        },
+        "abs_target_error_ms": {
+          "min": 0.002,
+          "median": 0.125,
+          "max": 0.307
+        },
+        "abs_target_error_p95_ms": 0.213,
+        "overshoot_max_ms": 0.118,
+        "offset_error_median_ms": 0.162,
+        "offset_error_p95_ms": 0.256,
+        "rtt_mean_ms": 0.7160470756062768,
+        "rtt_variance_ms2": 0.05998495118379219,
+        "rtt_stdev_ms": 0.24491825408448467,
+        "network": {
+          "sent": 4590,
+          "received": 4540,
+          "loss_pct": 1.0893246187363834
+        },
+        "pcap_bytes": 422534,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "bursty_loss_20261225-184007_seed4",
+        "profile": "bursty_loss",
+        "title": "Bursty loss",
+        "netem": "loss 5% 10%",
+        "seed": 4,
+        "tolerance_ms": 15.0,
+        "criterion": "target_error",
+        "allow_loss": true,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 48,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 196,
+          "confirm_lost": 2,
+          "late_dropped": 0,
+          "command_lost": 2,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.008,
+          "median": 0.107,
+          "max": 0.301
+        },
+        "reported_divergence_ms": {
+          "min": 0.0,
+          "median": 0.009,
+          "max": 0.156
+        },
+        "abs_target_error_ms": {
+          "min": 0.001,
+          "median": 0.125,
+          "max": 0.315
+        },
+        "abs_target_error_p95_ms": 0.222,
+        "overshoot_max_ms": 0.198,
+        "offset_error_median_ms": 0.165,
+        "offset_error_p95_ms": 0.262,
+        "rtt_mean_ms": 0.7341020019065777,
+        "rtt_variance_ms2": 0.06432690761277025,
+        "rtt_stdev_ms": 0.25362749774574966,
+        "network": {
+          "sent": 4602,
+          "received": 4543,
+          "loss_pct": 1.2820512820512822
+        },
+        "pcap_bytes": 423796,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "bursty_loss_20261225-184104_seed5",
+        "profile": "bursty_loss",
+        "title": "Bursty loss",
+        "netem": "loss 5% 10%",
+        "seed": 5,
+        "tolerance_ms": 15.0,
+        "criterion": "target_error",
+        "allow_loss": true,
+        "supplementary": false,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 49,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 197,
+          "confirm_lost": 2,
+          "late_dropped": 0,
+          "command_lost": 1,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 0,
+        "late_drops_confirmed_to_server": 0,
+        "late_by_ms": null,
+        "divergence_ms": {
+          "min": 0.04,
+          "median": 0.139,
+          "max": 0.285
+        },
+        "reported_divergence_ms": {
+          "min": 0.001,
+          "median": 0.009,
+          "max": 0.149
+        },
+        "abs_target_error_ms": {
+          "min": 0.0,
+          "median": 0.079,
+          "max": 0.197
+        },
+        "abs_target_error_p95_ms": 0.149,
+        "overshoot_max_ms": 0.182,
+        "offset_error_median_ms": 0.114,
+        "offset_error_p95_ms": 0.194,
+        "rtt_mean_ms": 0.597532057416268,
+        "rtt_variance_ms2": 0.04531162122112589,
+        "rtt_stdev_ms": 0.2128652654171786,
+        "network": {
+          "sent": 4577,
+          "received": 4525,
+          "loss_pct": 1.1361153594057243
+        },
+        "pcap_bytes": 421578,
+        "failures": [],
+        "pass": true
+      }
+    ]
+  },
+  {
+    "profile": "late_loss",
+    "title": "Late arrivals + loss",
+    "netem": "delay 200ms 150ms loss 5% 10%",
+    "tolerance_ms": null,
+    "criterion": "late_drop",
+    "supplementary": true,
+    "runs": 2,
+    "runs_passed": 2,
+    "commands": 100,
+    "opportunities": 400,
+    "outcomes": {
+      "executed": 330,
+      "confirm_lost": 3,
+      "late_dropped": 57,
+      "command_lost": 10,
+      "rejected": 0,
+      "unexplained": 0
+    },
+    "duplicates": 0,
+    "divergence_ms": {
+      "min": 3.421,
+      "median": 40.972,
+      "max": 106.271
+    },
+    "divergence_p95_ms": 80.212,
+    "abs_target_error_ms": {
+      "min": 0.073,
+      "median": 16.028,
+      "max": 80.137
+    },
+    "abs_target_error_p95_ms": 41.186,
+    "worst_divergence_per_run_ms": {
+      "min": 95.292,
+      "median": 100.7815,
+      "max": 106.271
+    },
+    "worst_target_error_per_run_ms": {
+      "min": 62.036,
+      "median": 71.0865,
+      "max": 80.137
+    },
+    "late_by_ms": {
+      "min": 1.135,
+      "median": 23.567,
+      "max": 76.906
+    },
+    "offset_error_median_ms": {
+      "min": 14.365,
+      "median": 14.3975,
+      "max": 14.43
+    },
+    "rtt_mean_ms": {
+      "min": 393.82965882917466,
+      "median": 397.17773554576604,
+      "max": 400.5258122623574
+    },
+    "rtt_variance_ms2": {
+      "min": 14513.330516842816,
+      "median": 14910.350657339384,
+      "max": 15307.370797835953
+    },
+    "loss_pct": 1.3476796000434734,
+    "pcaps": 2,
+    "failures": [],
+    "per_run": [
+      {
+        "run": "late_loss_20261225-184201_seed1",
+        "profile": "late_loss",
+        "title": "Late arrivals + loss",
+        "netem": "delay 200ms 150ms loss 5% 10%",
+        "seed": 1,
+        "tolerance_ms": null,
+        "criterion": "late_drop",
+        "allow_loss": true,
+        "supplementary": true,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 20,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 163,
+          "confirm_lost": 2,
+          "late_dropped": 32,
+          "command_lost": 3,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 32,
+        "late_drops_confirmed_to_server": 30,
+        "late_by_ms": {
+          "min": 1.135,
+          "median": 21.8405,
+          "max": 76.906
+        },
+        "divergence_ms": {
+          "min": 11.411,
+          "median": 40.36,
+          "max": 95.292
+        },
+        "reported_divergence_ms": {
+          "min": 0.0,
+          "median": 0.021,
+          "max": 0.166
+        },
+        "abs_target_error_ms": {
+          "min": 0.179,
+          "median": 16.003,
+          "max": 62.036
+        },
+        "abs_target_error_p95_ms": 43.049,
+        "overshoot_max_ms": 0.193,
+        "offset_error_median_ms": 14.365,
+        "offset_error_p95_ms": 43.909,
+        "rtt_mean_ms": 393.82965882917466,
+        "rtt_variance_ms2": 14513.330516842816,
+        "rtt_stdev_ms": 120.47128503026278,
+        "network": {
+          "sent": 4579,
+          "received": 4520,
+          "loss_pct": 1.2884909368857829
+        },
+        "pcap_bytes": 419955,
+        "failures": [],
+        "pass": true
+      },
+      {
+        "run": "late_loss_20261225-184258_seed2",
+        "profile": "late_loss",
+        "title": "Late arrivals + loss",
+        "netem": "delay 200ms 150ms loss 5% 10%",
+        "seed": 2,
+        "tolerance_ms": null,
+        "criterion": "late_drop",
+        "allow_loss": true,
+        "supplementary": true,
+        "clients": 4,
+        "commands_planned": 50,
+        "commands_issued": 50,
+        "commands_complete": 26,
+        "opportunities": 200,
+        "outcomes": {
+          "executed": 167,
+          "confirm_lost": 1,
+          "late_dropped": 25,
+          "command_lost": 7,
+          "rejected": 0,
+          "unexplained": 0
+        },
+        "duplicates": 0,
+        "executed_after_deadline": 0,
+        "executed_twice": 0,
+        "deadline_miss_count": 25,
+        "late_drops_confirmed_to_server": 25,
+        "late_by_ms": {
+          "min": 1.491,
+          "median": 25.336,
+          "max": 72.403
+        },
+        "divergence_ms": {
+          "min": 3.421,
+          "median": 41.308,
+          "max": 106.271
+        },
+        "reported_divergence_ms": {
+          "min": 0.004,
+          "median": 0.027,
+          "max": 0.423
+        },
+        "abs_target_error_ms": {
+          "min": 0.073,
+          "median": 16.098,
+          "max": 80.137
+        },
+        "abs_target_error_p95_ms": 39.798,
+        "overshoot_max_ms": 0.503,
+        "offset_error_median_ms": 14.43,
+        "offset_error_p95_ms": 40.213,
+        "rtt_mean_ms": 400.5258122623574,
+        "rtt_variance_ms2": 15307.370797835953,
+        "rtt_stdev_ms": 123.72295986532149,
+        "network": {
+          "sent": 4622,
+          "received": 4557,
+          "loss_pct": 1.4063176114236262
+        },
+        "pcap_bytes": 425218,
+        "failures": [],
+        "pass": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,2 @@
++ tc qdisc add dev lo root netem delay 40ms 20ms
+qdisc netem 8004: root refcnt 2 limit 1000 delay 40ms  20ms seed 12835581628788481323

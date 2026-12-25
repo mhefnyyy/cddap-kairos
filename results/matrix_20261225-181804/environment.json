@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-25T18:18:04+00:00",
+  "command_line": "python3 run_experiments.py --runs 1 --commands 5 --supplementary",
+  "platform": "Linux-7.0.14-linuxkit-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "git_commit": "7ff2e7dd3ea10326f31e18a8de00f65f67cc0ed2",
+  "tc": "tc utility, iproute2-6.15.0, libbpf 1.5.0",
+  "tcpdump": "tcpdump version 4.99.5",
+  "cpus": 16,
+  "interface": "lo",
+  "netem_enabled": true,
+  "runs": 1,
+  "commands": 5,
+  "clients": 4,
+  "first_seed": 1,
+  "seed_note": "seed controls the client skews; netem gets the same seed where supported, but packet timing still varies, so runs are repeatable in setup, not bit-identical"
+}
