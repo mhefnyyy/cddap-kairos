@@ -33,7 +33,7 @@ def one_run(a: argparse.Namespace, run_idx: int) -> dict:
     seed = a.seed + run_idx
     rng = random.Random(seed)
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-    outdir = os.path.join(a.results_root, f"baseline_{stamp}_seed{seed}")
+    outdir = os.path.join(a.results_root, f"{getattr(a, 'label', 'baseline')}_{stamp}_seed{seed}")
     os.makedirs(outdir, exist_ok=True)
     print(f"\n=== run {run_idx + 1}/{a.repeat}: seed={seed} outdir={outdir} ===")
 
@@ -87,6 +87,7 @@ def one_run(a: argparse.Namespace, run_idx: int) -> dict:
         f.close()
     if capture:
         capture.terminate()
+        capture.wait()          # let tcpdump flush the file before anyone reads it
 
     summ_path = os.path.join(outdir, "summary.json")
     summary = json.load(open(summ_path)) if os.path.exists(summ_path) else {"pass": False}
@@ -111,6 +112,7 @@ def main():
     p.add_argument("--pcap", action="store_true", help="capture with tcpdump if available")
     p.add_argument("--capture-if", default="lo")
     p.add_argument("--results-root", default=os.path.join(HERE, "results"))
+    p.add_argument("--label", default="baseline", help="prefix of the run folder name")
     a = p.parse_args()
 
     results = [one_run(a, i) for i in range(a.repeat)]
