@@ -1,5 +1,5 @@
 # KAIROS/1 — Phase 2 protocol/server amendment
-Mohamed Taher — 24P0258 — Member 1
+Mohamed Ahmed Adel El Etribby — 24P0366 — Member 1
 
 This amendment is for integration with the team's existing Mini-RFC. It does not replace the other members' sections.
 
