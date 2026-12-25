@@ -1,6 +1,6 @@
 # KAIROS/1 — CDDAP (Project 3: Synchronized Tactical Breach)
 
-CSE 361 Computer Networks — Major Task, Fall 2026 — **Phase 2 (features and tests) in progress**
+CSE 361 Computer Networks — Major Task, Fall 2026 — **Phase 2 (features and tests)**
 
 KAIROS/1 (*Keyed Action Issuance with Round-trip Offset Synchronization*) is our UDP protocol in
 which a server (the time authority) makes 4 or more clients perform an action at the same
@@ -25,9 +25,9 @@ time. Commands that arrive after their deadline are dropped and reported, never 
 | Member 1: protocol and server | Mohamed Ahmed Adel El Etribby | `kairos/protocol.py`, `kairos/server.py`, session epoch, packet validation, server-side readiness |
 | Member 2: clock synchronization | Marwan Mohamed Hefny | `kairos/clock_sync.py`, `tests/test_sync.py`, sync scripts, Symmetric Delay scenario |
 | Member 3: deadline scheduler | Mohamed Ahmed Mohamed Taher | `kairos/scheduler.py`, `tests/test_scheduler.py`, High Jitter and late-arrival tests |
-| Member 4: experiments and analysis | Youssef Mohamed Aboghanima | netem runs, PCAPs, result tables and plots, Bursty Loss scenario |
+| Member 4: experiments and analysis | Youssef Mohamed Aboghanima | `run_experiments.py`, `analyze.py`, `scripts/netem.sh`, PCAPs, result tables and plots, Bursty Loss scenario |
 
-**Demo video (Phase 1):** _add the link here_
+**Demo video:** _add the link here_
 
 ---
 
@@ -57,14 +57,24 @@ time. Commands that arrive after their deadline are dropped and reported, never 
 | Deadline scheduler (`scheduler.py`): offset snapshot, duplicates, late drops, readiness | Done, unit tests + late-arrival test |
 | Wire-format amendment, session epoch, `SYNC_READY` flag, packet validation | Done (Member 1, PR #8). See `docs/member1-rfc-section4.md` |
 | Retransmission of `EXECUTE_AT` / `ACTION_CONFIRM` under loss | Not used, by design (Member 1, section 4.3). A missing confirmation is reported as *unknown* |
-| Baseline scenario | Passing |
+| Baseline scenario | Done: worst divergence 0.41 ms (5 ms allowed) |
 | Symmetric Delay scenario, graded netem runs (5 × 50 commands) | Done on the merged code: pass 5/5, worst error 1.18 ms (±15 ms allowed), 5 PCAPs. `results/member2_20261219-015512/`, table in `docs/rfc/section_5_clock_sync.md` |
-| High Jitter scenario, graded netem runs | Script ready (`scripts/run_member3_experiments.sh`) |
-| Bursty Loss scenario, graded netem runs | To do |
-| Mini-RFC sections 4–7 | Drafts: `docs/member1-rfc-section4.md` (3 amendment + 4), `docs/rfc/sections_5_7_deadline_walkthrough.md` (5.x + 7), `docs/rfc/section_5_clock_sync.md` (5.y) |
+| Full test matrix with netem (4 scenarios × 5 runs × 50 commands, 20 PCAPs) | Done: 20/20 runs pass. `results/matrix_20261225-182303/MATRIX.md` |
+| High Jitter scenario | Done: worst error 8.74 ms (±25 ms allowed) |
+| Bursty Loss scenario | Done: worst error 0.32 ms; 8 of 1000 commands and 18 confirmations lost |
+| Late arrivals (extra scenario and controlled test) | Done: every late command dropped, none executed |
+| Mini-RFC sections 4–7 | Drafts: `docs/member1-rfc-section4.md` (3 amendment + 4), `docs/rfc/sections_5_7_deadline_walkthrough.md` (5.x + 7), `docs/rfc/section_5_clock_sync.md` (5.y), `docs/rfc/section_6_evaluation.md` (6). The final report joins them: `docs/KAIROS_Phase2_Report.pdf` |
 
-The Phase 1 documents (Proposal, Mini-RFC sections 1–3, diagrams) are not in this folder yet.
-Add them under `docs/`.
+The final report, `docs/KAIROS_Phase2_Report.pdf`, holds the whole Mini-RFC (sections 1–8).
+
+**Where the results are** (under `results/`)
+
+| Folder | What it holds |
+|---|---|
+| `matrix_20261225-182303/` | The graded runs: 4 scenarios × 5 runs, the extra late-arrival runs, PCAPs, tables and graphs |
+| `matrix_20261225-181804/` | A quick check with 5 commands per scenario. Its Symmetric Delay run failed (23.65 ms) and is kept |
+| `member2_20261219-015512/` | Symmetric Delay runs from 19 December, and the unequal delay runs (proxy) |
+| `member3_20261218-234949/`, `member3_20261218-234918/` | High Jitter and late-arrival runs from 18 December |
 
 ## 2. Repository layout
 
@@ -83,9 +93,11 @@ cddap-kairos/
 │   ├── test_server.py       server registration, readiness, confirmations
 │   ├── test_session.py      epochs, re-registration, stale packets (server and client)
 │   ├── test_sync.py         clock sync (fake clock): math, validation, readiness, session, races
-│   └── test_scheduler.py    scheduler (fake clock): admission, ordering, shutdown, client wiring
+│   ├── test_scheduler.py    scheduler (fake clock): admission, ordering, shutdown, client wiring
+│   └── test_analysis.py     analysis metrics, outcome reconciliation, netem cleanup
 ├── scripts/
 │   ├── netem.sh                   apply/clear netem profiles (Linux, sudo)
+│   ├── run_experiments_in_docker.sh  the whole test matrix inside Docker (macOS / Windows)
 │   ├── run_member3_experiments.sh High Jitter + late-arrival experiments, packed as .tar.gz
 │   ├── run_in_docker.sh           the same experiments inside Docker (real netem on Mac/Windows)
 │   ├── run_member2_experiments.sh Symmetric Delay (graded) + sync accuracy + asymmetric test, as .tar.gz
@@ -100,10 +112,12 @@ cddap-kairos/
 │   ├── member1-rfc-section4.md                    3 wire-format amendment + 4 procedures (Member 1)
 │   ├── rfc/sections_5_7_deadline_walkthrough.md   5.x deadline execution + 7 walkthrough (Member 3)
 │   ├── rfc/section_5_clock_sync.md                5.y clock synchronization (Member 2)
+│   ├── rfc/section_6_evaluation.md                6 experimental evaluation (Member 4)
 │   └── experiments_member3.md     step-by-step VM setup for the netem experiments
 ├── run_baseline.py      Baseline scenario: 1 server + 4 clients, pass/fail
 ├── run_baseline.sh / .bat   wrappers for Linux/macOS and Windows
-├── analyze.py           the 4 project metrics + plots.png for one run
+├── run_experiments.py   the Phase 2 test matrix: every scenario, netem, PCAPs, metadata
+├── analyze.py           metrics + plots for one run, or --matrix for all scenarios
 └── results/             one folder per run: logs, CSVs, summary.json (+ capture.pcap)
 ```
 
@@ -175,7 +189,20 @@ about 100 ms.
 PCAPs for at least 2 runs, fixed seeds, and netem always cleared afterwards.
 
 ```bash
-# any scenario with run_baseline.py (example: Symmetric Delay)
+# the whole matrix: 4 scenarios x 5 runs x 50 commands, plus the late-arrival tests (about 25 min)
+sudo python3 run_experiments.py --supplementary               # Linux
+bash scripts/run_experiments_in_docker.sh                     # macOS / Windows, needs Docker Desktop
+
+sudo python3 run_experiments.py --profile bursty_loss --runs 1 --commands 10     # one quick scenario
+python3 analyze.py --matrix results/matrix_<stamp>            # rebuild the tables and graphs
+```
+
+`run_experiments.py` clears netem after every run, also after an error or Ctrl-C. Failed runs are kept.
+Each run folder gets a `profile.json` (netem command, seed, skews, limits), and the matrix folder gets
+`environment.json`, `MATRIX.md`, `matrix_runs.csv`, `matrix_summary.json` and `plots/`.
+
+```bash
+# any single scenario by hand with run_baseline.py (example: Symmetric Delay)
 sudo bash scripts/netem.sh apply lo symmetric_delay
 sudo python3 run_baseline.py --clients 4 --commands 50 --repeat 5 --seed 1 \
      --tolerance-ms 15 --pcap --results-root results/symmetric_delay
@@ -195,7 +222,8 @@ bash scripts/run_member3_experiments.sh             # writes results/member3_<st
 bash scripts/run_in_docker.sh                       # RUNS=1 COMMANDS=5 for a quick check
 ```
 
-Profiles in `scripts/netem.sh`: `baseline`, `symmetric_delay`, `high_jitter`, `bursty_loss`.
+Profiles in `scripts/netem.sh`: `baseline`, `symmetric_delay`, `high_jitter`, `bursty_loss`, and the
+supplementary `late_loss` (loss plus 50 to 350 ms delay, so that some commands really arrive late).
 Check that nothing is left behind with `tc qdisc show dev lo`.
 
 ## 7. Testing without netem (delay proxy, any OS)
@@ -263,7 +291,8 @@ way, independently of the client's own estimate.
 
 | Command | Gives |
 |---|---|
-| `python3 analyze.py [run_dir]` | the 4 project metrics + `plots.png` for one run |
+| `python3 analyze.py [run_dir]` | the 4 project metrics, every command's outcome + `plots.png` for one run |
+| `python3 analyze.py --matrix <dir>` | tables and comparison graphs over all scenarios and runs |
 | `python3 scripts/summarize_runs.py <dir> --tolerance-ms N --name "..."` | min/median/max over repeated runs, true error, missing outcomes, PCAP check |
 | `python3 scripts/sync_truth.py <run_dir> [...]` | true divergence, true target error, offset error, RTT variance (ms²) |
 | `python3 scripts/sync_eval.py` | simulated error of 5 offset filters × 4 window sizes |
