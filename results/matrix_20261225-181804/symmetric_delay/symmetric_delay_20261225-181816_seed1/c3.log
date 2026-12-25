@@ -1,0 +1,13 @@
+[    c3 +   0.007s] KAIROS/1 client 'c3' -> ('127.0.0.1', 5600)
+[    c3 +   0.135s] WELCOME: node_id=2, sync every 100 ms, simulated skew=+139.0 ms
+[    c3 +   2.298s] cmd 1: buffered BREACH, fires in 447.6 ms (offset -139.277 ms)
+[    c3 +   2.746s] cmd 1: *** BREACH EXECUTED *** (local 1798222702076496, server-time err +0.474 ms, overshoot 0.474 ms)
+[    c3 +   3.305s] cmd 2: buffered BREACH, fires in 449.3 ms (offset -139.597 ms)
+[    c3 +   3.767s] cmd 2: *** BREACH EXECUTED *** (local 1798222703097260, server-time err +12.704 ms, overshoot 12.704 ms)
+[    c3 +   4.324s] cmd 3: buffered BREACH, fires in 434.4 ms (offset -139.020 ms)
+[    c3 +   4.760s] cmd 3: *** BREACH EXECUTED *** (local 1798222704089580, server-time err +0.089 ms, overshoot 0.089 ms)
+[    c3 +   5.338s] cmd 4: buffered BREACH, fires in 444.1 ms (offset -137.112 ms)
+[    c3 +   5.782s] cmd 4: *** BREACH EXECUTED *** (local 1798222705112312, server-time err +0.140 ms, overshoot 0.140 ms)
+[    c3 +   6.342s] cmd 5: buffered BREACH, fires in 448.6 ms (offset -138.685 ms)
+[    c3 +   6.814s] cmd 5: *** BREACH EXECUTED *** (local 1798222706144675, server-time err +23.967 ms, overshoot 23.967 ms)
+[    c3 +   8.939s] BYE from server, shutting down

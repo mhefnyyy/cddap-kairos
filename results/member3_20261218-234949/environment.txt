@@ -1,0 +1,8 @@
+date: 2026-12-18T23:49:49+0000
+uname: Linux e245f1df5eb8 7.0.14-linuxkit #1 SMP PREEMPT_DYNAMIC Thu Sep 24 15:21:18 UTC 2026 x86_64 GNU/Linux
+python: Python 3.12.16
+git: b84d81d0835e86d9287e4d067b6cfdb58fa2ad94 11 dirty files
+tc: tc utility, iproute2-6.15.0, libbpf 1.5.0
+tcpdump: tcpdump version 4.99.5
+iface: lo  runs: 5  commands: 50  seed: 1  no_netem: 0
+netem randomness: kernel PRNG (not seeded by --seed; application seed only controls skews/leads)

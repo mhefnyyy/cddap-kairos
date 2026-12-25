@@ -1,0 +1,28 @@
+{
+  "on_time": 10,
+  "late": 10,
+  "dup": 5,
+  "stale": 3,
+  "late_by_ms": 20.0,
+  "lead_ms": 300,
+  "clock_skew_ms": 75.0,
+  "sync_samples_answered": 62,
+  "exec_csv_status_counts": {
+    "DUPLICATE": 5,
+    "EXECUTED": 10,
+    "LATE_DROPPED": 10,
+    "REJECTED_SESSION": 3
+  },
+  "server_confirm_counts": {
+    "LATE_DROPPED": 10,
+    "DUPLICATE": 5,
+    "EXECUTED": 10
+  },
+  "stale_session_executed": 0,
+  "abs_target_error_ms": {
+    "max": 0.189,
+    "median": 0.034
+  },
+  "failures": [],
+  "pass": true
+}

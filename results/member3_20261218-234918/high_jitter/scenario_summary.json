@@ -1,0 +1,52 @@
+{
+  "scenario": "High jitter (delay 40ms 20ms)",
+  "tolerance_ms": 25.0,
+  "runs": 1,
+  "total_commands": 5,
+  "runs_within_tolerance": 1,
+  "worst_divergence_ms_across_runs": {
+    "min": 0.017,
+    "median": 0.017,
+    "max": 0.017
+  },
+  "worst_abs_target_error_ms_across_runs": {
+    "min": 0.022,
+    "median": 0.022,
+    "max": 0.022
+  },
+  "late_drops_total": 0,
+  "missing_outcomes_total": 0,
+  "pcaps": 1,
+  "per_run": [
+    {
+      "dir": "baseline_20261218-234923_seed1",
+      "seed": 1,
+      "server_pass": true,
+      "commands": 5,
+      "complete_commands": 5,
+      "executions_confirmed": 20,
+      "late_drops": 0,
+      "missing_outcomes": 0,
+      "divergence_ms": {
+        "min": 0.001,
+        "median": 0.002,
+        "max": 0.017
+      },
+      "abs_target_error_ms": {
+        "min": 0.004,
+        "median": 0.005,
+        "max": 0.022
+      },
+      "overshoot_ms": {
+        "min": 0.002,
+        "median": 0.004,
+        "max": 0.022
+      },
+      "client_status_counts": {
+        "EXECUTED": 20
+      },
+      "pcap_bytes": 62184,
+      "within_tolerance": true
+    }
+  ]
+}

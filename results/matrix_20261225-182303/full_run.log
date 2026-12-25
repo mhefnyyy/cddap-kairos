@@ -1,0 +1,277 @@
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 26.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+OK
+
+######## Baseline  [netem: none] ########
+
+=== run 1/1: seed=1 outdir=/tmp/work/results/matrix_20261225-182303/baseline/baseline_20261225-182303_seed1 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -146.3, 'c3': 139.0, 'c4': 105.5}
+[server +  52.715s] cmd 50: node 1 executed at target+0.032 ms (offset=+0.096 ms, rtt=0.846 ms)
+[server +  54.735s] ============================================================
+[server +  54.735s] commands=50 clients=4 misses=0
+[server +  54.735s] execution_divergence_ms  min=0.001 median=0.025 max=0.169
+[server +  54.735s] RESULT: PASS (acceptance: divergence <= 5.0 ms, all confirms received)
+[server +  54.735s] outputs in /tmp/work/results/matrix_20261225-182303/baseline/baseline_20261225-182303_seed1
+
+=== run 1/1: seed=2 outdir=/tmp/work/results/matrix_20261225-182303/baseline/baseline_20261225-182400_seed2 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': 182.4, 'c3': 179.1, 'c4': -177.4}
+[server +  52.653s] cmd 50: node 1 executed at target+0.055 ms (offset=+0.156 ms, rtt=0.683 ms)
+[server +  54.674s] ============================================================
+[server +  54.674s] commands=50 clients=4 misses=0
+[server +  54.674s] execution_divergence_ms  min=0.002 median=0.010 max=0.105
+[server +  54.674s] RESULT: PASS (acceptance: divergence <= 5.0 ms, all confirms received)
+[server +  54.674s] outputs in /tmp/work/results/matrix_20261225-182303/baseline/baseline_20261225-182400_seed2
+
+=== run 1/1: seed=3 outdir=/tmp/work/results/matrix_20261225-182303/baseline/baseline_20261225-182456_seed3 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -104.8, 'c3': 17.7, 'c4': -52.0}
+[server +  52.703s] cmd 50: node 2 executed at target+0.028 ms (offset=+104.838 ms, rtt=0.399 ms)
+[server +  54.719s] ============================================================
+[server +  54.719s] commands=50 clients=4 misses=0
+[server +  54.719s] execution_divergence_ms  min=0.001 median=0.011 max=0.328
+[server +  54.719s] RESULT: PASS (acceptance: divergence <= 5.0 ms, all confirms received)
+[server +  54.719s] outputs in /tmp/work/results/matrix_20261225-182303/baseline/baseline_20261225-182456_seed3
+
+=== run 1/1: seed=4 outdir=/tmp/work/results/matrix_20261225-182303/baseline/baseline_20261225-182553_seed4 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -105.6, 'c3': -158.7, 'c4': -41.6}
+[server +  52.726s] cmd 50: node 1 executed at target+0.028 ms (offset=+0.150 ms, rtt=0.423 ms)
+[server +  54.747s] ============================================================
+[server +  54.747s] commands=50 clients=4 misses=0
+[server +  54.747s] execution_divergence_ms  min=0.001 median=0.010 max=0.329
+[server +  54.747s] RESULT: PASS (acceptance: divergence <= 5.0 ms, all confirms received)
+[server +  54.747s] outputs in /tmp/work/results/matrix_20261225-182303/baseline/baseline_20261225-182553_seed4
+
+=== run 1/1: seed=5 outdir=/tmp/work/results/matrix_20261225-182303/baseline/baseline_20261225-182650_seed5 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': 49.2, 'c3': 96.7, 'c4': 118.1}
+[server +  52.668s] cmd 50: node 3 executed at target+0.047 ms (offset=-96.549 ms, rtt=0.388 ms)
+[server +  54.690s] ============================================================
+[server +  54.690s] commands=50 clients=4 misses=0
+[server +  54.691s] execution_divergence_ms  min=0.002 median=0.010 max=0.195
+[server +  54.691s] RESULT: PASS (acceptance: divergence <= 5.0 ms, all confirms received)
+[server +  54.691s] outputs in /tmp/work/results/matrix_20261225-182303/baseline/baseline_20261225-182650_seed5
+
+######## Symmetric delay  [netem: delay 50ms] ########
+
+=== run 1/1: seed=1 outdir=/tmp/work/results/matrix_20261225-182303/symmetric_delay/symmetric_delay_20261225-182747_seed1 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -146.3, 'c3': 139.0, 'c4': 105.5}
+[server +  52.733s] cmd 50: node 4 executed at target+0.063 ms (offset=-105.557 ms, rtt=101.141 ms)
+[server +  54.694s] ============================================================
+[server +  54.694s] commands=50 clients=4 misses=0
+[server +  54.694s] execution_divergence_ms  min=0.002 median=0.009 max=0.838
+[server +  54.694s] RESULT: PASS (acceptance: divergence <= 15.0 ms, all confirms received)
+[server +  54.694s] outputs in /tmp/work/results/matrix_20261225-182303/symmetric_delay/symmetric_delay_20261225-182747_seed1
+
+=== run 1/1: seed=2 outdir=/tmp/work/results/matrix_20261225-182303/symmetric_delay/symmetric_delay_20261225-182844_seed2 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': 182.4, 'c3': 179.1, 'c4': -177.4}
+[server +  52.923s] cmd 50: node 2 executed at target+0.069 ms (offset=-182.298 ms, rtt=101.016 ms)
+[server +  54.896s] ============================================================
+[server +  54.896s] commands=50 clients=4 misses=0
+[server +  54.896s] execution_divergence_ms  min=0.004 median=0.052 max=0.372
+[server +  54.896s] RESULT: PASS (acceptance: divergence <= 15.0 ms, all confirms received)
+[server +  54.896s] outputs in /tmp/work/results/matrix_20261225-182303/symmetric_delay/symmetric_delay_20261225-182844_seed2
+
+=== run 1/1: seed=3 outdir=/tmp/work/results/matrix_20261225-182303/symmetric_delay/symmetric_delay_20261225-182941_seed3 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -104.8, 'c3': 17.7, 'c4': -52.0}
+[server +  52.920s] cmd 50: node 1 executed at target+0.110 ms (offset=+0.211 ms, rtt=100.899 ms)
+[server +  54.897s] ============================================================
+[server +  54.897s] commands=50 clients=4 misses=0
+[server +  54.897s] execution_divergence_ms  min=0.003 median=0.042 max=0.202
+[server +  54.897s] RESULT: PASS (acceptance: divergence <= 15.0 ms, all confirms received)
+[server +  54.897s] outputs in /tmp/work/results/matrix_20261225-182303/symmetric_delay/symmetric_delay_20261225-182941_seed3
+
+=== run 1/1: seed=4 outdir=/tmp/work/results/matrix_20261225-182303/symmetric_delay/symmetric_delay_20261225-183038_seed4 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -105.6, 'c3': -158.7, 'c4': -41.6}
+[server +  52.835s] cmd 50: node 1 executed at target+0.026 ms (offset=+0.064 ms, rtt=100.724 ms)
+[server +  54.793s] ============================================================
+[server +  54.793s] commands=50 clients=4 misses=0
+[server +  54.793s] execution_divergence_ms  min=0.002 median=0.013 max=1.045
+[server +  54.793s] RESULT: PASS (acceptance: divergence <= 15.0 ms, all confirms received)
+[server +  54.793s] outputs in /tmp/work/results/matrix_20261225-182303/symmetric_delay/symmetric_delay_20261225-183038_seed4
+
+=== run 1/1: seed=5 outdir=/tmp/work/results/matrix_20261225-182303/symmetric_delay/symmetric_delay_20261225-183135_seed5 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': 49.2, 'c3': 96.7, 'c4': 118.1}
+[server +  52.767s] cmd 50: node 1 executed at target+0.044 ms (offset=+0.129 ms, rtt=100.840 ms)
+[server +  54.735s] ============================================================
+[server +  54.735s] commands=50 clients=4 misses=0
+[server +  54.735s] execution_divergence_ms  min=0.002 median=0.009 max=0.141
+[server +  54.735s] RESULT: PASS (acceptance: divergence <= 15.0 ms, all confirms received)
+[server +  54.735s] outputs in /tmp/work/results/matrix_20261225-182303/symmetric_delay/symmetric_delay_20261225-183135_seed5
+
+######## High jitter  [netem: delay 40ms 20ms] ########
+
+=== run 1/1: seed=1 outdir=/tmp/work/results/matrix_20261225-182303/high_jitter/high_jitter_20261225-183232_seed1 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -146.3, 'c3': 139.0, 'c4': 105.5}
+[server +  52.797s] cmd 50: node 1 executed at target+0.032 ms (offset=+0.402 ms, rtt=84.568 ms)
+[server +  54.764s] ============================================================
+[server +  54.764s] commands=50 clients=4 misses=0
+[server +  54.764s] execution_divergence_ms  min=0.003 median=0.025 max=0.457
+[server +  54.764s] RESULT: PASS (acceptance: divergence <= 25.0 ms, all confirms received)
+[server +  54.764s] outputs in /tmp/work/results/matrix_20261225-182303/high_jitter/high_jitter_20261225-183232_seed1
+
+=== run 1/1: seed=2 outdir=/tmp/work/results/matrix_20261225-182303/high_jitter/high_jitter_20261225-183329_seed2 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': 182.4, 'c3': 179.1, 'c4': -177.4}
+[server +  52.874s] cmd 50: node 3 executed at target+0.030 ms (offset=-182.582 ms, rtt=82.702 ms)
+[server +  54.834s] ============================================================
+[server +  54.834s] commands=50 clients=4 misses=0
+[server +  54.834s] execution_divergence_ms  min=0.003 median=0.022 max=0.133
+[server +  54.834s] RESULT: PASS (acceptance: divergence <= 25.0 ms, all confirms received)
+[server +  54.834s] outputs in /tmp/work/results/matrix_20261225-182303/high_jitter/high_jitter_20261225-183329_seed2
+
+=== run 1/1: seed=3 outdir=/tmp/work/results/matrix_20261225-182303/high_jitter/high_jitter_20261225-183426_seed3 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -104.8, 'c3': 17.7, 'c4': -52.0}
+[server +  52.879s] cmd 50: node 2 executed at target+0.021 ms (offset=+106.474 ms, rtt=78.149 ms)
+[server +  54.844s] ============================================================
+[server +  54.844s] commands=50 clients=4 misses=0
+[server +  54.844s] execution_divergence_ms  min=0.006 median=0.019 max=0.541
+[server +  54.844s] RESULT: PASS (acceptance: divergence <= 25.0 ms, all confirms received)
+[server +  54.844s] outputs in /tmp/work/results/matrix_20261225-182303/high_jitter/high_jitter_20261225-183426_seed3
+
+=== run 1/1: seed=4 outdir=/tmp/work/results/matrix_20261225-182303/high_jitter/high_jitter_20261225-183523_seed4 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -105.6, 'c3': -158.7, 'c4': -41.6}
+[server +  52.788s] cmd 50: node 2 executed at target+0.023 ms (offset=+104.150 ms, rtt=94.845 ms)
+[server +  54.748s] ============================================================
+[server +  54.748s] commands=50 clients=4 misses=0
+[server +  54.748s] execution_divergence_ms  min=0.004 median=0.018 max=0.727
+[server +  54.748s] RESULT: PASS (acceptance: divergence <= 25.0 ms, all confirms received)
+[server +  54.748s] outputs in /tmp/work/results/matrix_20261225-182303/high_jitter/high_jitter_20261225-183523_seed4
+
+=== run 1/1: seed=5 outdir=/tmp/work/results/matrix_20261225-182303/high_jitter/high_jitter_20261225-183620_seed5 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': 49.2, 'c3': 96.7, 'c4': 118.1}
+[server +  52.888s] cmd 50: node 2 executed at target+0.026 ms (offset=-53.996 ms, rtt=55.344 ms)
+[server +  54.845s] ============================================================
+[server +  54.845s] commands=50 clients=4 misses=0
+[server +  54.845s] execution_divergence_ms  min=0.005 median=0.017 max=0.125
+[server +  54.845s] RESULT: PASS (acceptance: divergence <= 25.0 ms, all confirms received)
+[server +  54.845s] outputs in /tmp/work/results/matrix_20261225-182303/high_jitter/high_jitter_20261225-183620_seed5
+
+######## Bursty loss  [netem: loss 5% 10%] ########
+
+=== run 1/1: seed=1 outdir=/tmp/work/results/matrix_20261225-182303/bursty_loss/bursty_loss_20261225-183717_seed1 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -146.3, 'c3': 139.0, 'c4': 105.5}
+[server +  52.691s] cmd 50: node 4 executed at target+0.178 ms (offset=-105.337 ms, rtt=0.710 ms)
+[server +  54.712s] ============================================================
+[server +  54.712s] commands=50 clients=4 misses=0
+[server +  54.713s] execution_divergence_ms  min=0.001 median=0.009 max=0.147
+[server +  54.713s] RESULT: FAIL (acceptance: divergence <= 15.0 ms, all confirms received)
+[server +  54.713s] outputs in /tmp/work/results/matrix_20261225-182303/bursty_loss/bursty_loss_20261225-183717_seed1
+
+=== run 1/1: seed=2 outdir=/tmp/work/results/matrix_20261225-182303/bursty_loss/bursty_loss_20261225-183814_seed2 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': 182.4, 'c3': 179.1, 'c4': -177.4}
+[server +  52.619s] cmd 50: node 2 executed at target+0.096 ms (offset=-182.313 ms, rtt=0.636 ms)
+[server +  54.638s] ============================================================
+[server +  54.638s] commands=50 clients=4 misses=0
+[server +  54.638s] execution_divergence_ms  min=0.001 median=0.008 max=0.093
+[server +  54.638s] RESULT: FAIL (acceptance: divergence <= 15.0 ms, all confirms received)
+[server +  54.638s] outputs in /tmp/work/results/matrix_20261225-182303/bursty_loss/bursty_loss_20261225-183814_seed2
+
+=== run 1/1: seed=3 outdir=/tmp/work/results/matrix_20261225-182303/bursty_loss/bursty_loss_20261225-183910_seed3 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -104.8, 'c3': 17.7, 'c4': -52.0}
+[server +  52.641s] cmd 50: node 2 executed at target+0.026 ms (offset=+104.920 ms, rtt=0.399 ms)
+[server +  54.657s] ============================================================
+[server +  54.657s] commands=50 clients=4 misses=0
+[server +  54.657s] execution_divergence_ms  min=0.000 median=0.007 max=0.085
+[server +  54.657s] RESULT: FAIL (acceptance: divergence <= 15.0 ms, all confirms received)
+[server +  54.657s] outputs in /tmp/work/results/matrix_20261225-182303/bursty_loss/bursty_loss_20261225-183910_seed3
+
+=== run 1/1: seed=4 outdir=/tmp/work/results/matrix_20261225-182303/bursty_loss/bursty_loss_20261225-184007_seed4 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -105.6, 'c3': -158.7, 'c4': -41.6}
+[server +  53.017s] cmd 50: node 1 executed at target+0.024 ms (offset=+0.153 ms, rtt=0.636 ms)
+[server +  55.035s] ============================================================
+[server +  55.035s] commands=50 clients=4 misses=0
+[server +  55.035s] execution_divergence_ms  min=0.000 median=0.009 max=0.156
+[server +  55.035s] RESULT: FAIL (acceptance: divergence <= 15.0 ms, all confirms received)
+[server +  55.035s] outputs in /tmp/work/results/matrix_20261225-182303/bursty_loss/bursty_loss_20261225-184007_seed4
+
+=== run 1/1: seed=5 outdir=/tmp/work/results/matrix_20261225-182303/bursty_loss/bursty_loss_20261225-184104_seed5 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': 49.2, 'c3': 96.7, 'c4': 118.1}
+[server +  52.654s] cmd 50: node 1 executed at target+0.027 ms (offset=+0.026 ms, rtt=0.444 ms)
+[server +  54.671s] ============================================================
+[server +  54.672s] commands=50 clients=4 misses=0
+[server +  54.672s] execution_divergence_ms  min=0.001 median=0.009 max=0.149
+[server +  54.672s] RESULT: FAIL (acceptance: divergence <= 15.0 ms, all confirms received)
+[server +  54.672s] outputs in /tmp/work/results/matrix_20261225-182303/bursty_loss/bursty_loss_20261225-184104_seed5
+
+######## Supplementary: late arrivals + loss ########
+
+=== run 1/1: seed=1 outdir=/tmp/work/results/matrix_20261225-182303/late_loss/late_loss_20261225-184201_seed1 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': -146.3, 'c3': 139.0, 'c4': 105.5}
+[server +  53.090s] cmd 50: node 3 executed at target+0.022 ms (offset=-151.375 ms, rtt=374.199 ms)
+[server +  54.776s] ============================================================
+[server +  54.776s] commands=50 clients=4 misses=30
+[server +  54.776s] execution_divergence_ms  min=0.000 median=0.021 max=0.166
+[server +  54.776s] RESULT: FAIL (acceptance: divergence <= 1000000000.0 ms, all confirms received)
+[server +  54.776s] outputs in /tmp/work/results/matrix_20261225-182303/late_loss/late_loss_20261225-184201_seed1
+
+=== run 1/1: seed=2 outdir=/tmp/work/results/matrix_20261225-182303/late_loss/late_loss_20261225-184258_seed2 ===
+simulated client skews (ms): {'c1': 0.0, 'c2': 182.4, 'c3': 179.1, 'c4': -177.4}
+[server +  54.441s] cmd 50: node 4 executed at target+0.031 ms (offset=+138.291 ms, rtt=517.249 ms)
+[server +  56.105s] ============================================================
+[server +  56.105s] commands=50 clients=4 misses=25
+[server +  56.105s] execution_divergence_ms  min=0.004 median=0.027 max=0.423
+[server +  56.105s] RESULT: FAIL (acceptance: divergence <= 1000000000.0 ms, all confirms received)
+[server +  56.105s] outputs in /tmp/work/results/matrix_20261225-182303/late_loss/late_loss_20261225-184258_seed2
+late_arrival_clean: LATE-ARRIVAL TEST: PASS
+late_arrival_high_jitter: LATE-ARRIVAL TEST: PASS
+
+# KAIROS/1 test matrix
+
+Times are ground truth (injected skew removed), in ms. "min / median / max" is over all commands or executions of all runs; failed runs are included.
+
+## Scenarios
+
+| Scenario | netem | Runs passed | Limit | Divergence min / median / max | \|Target error\| min / median / max | RTT mean | RTT variance (ms²) | PCAPs |
+|---|---|---|---|---|---|---|---|---|
+| Baseline | `none` | 5 / 5 | divergence ≤ 5 ms | 0.00 / 0.10 / 0.41 | 0.00 / 0.11 / 13.07 | 0.74 | 0.28 | 5 |
+| Symmetric delay | `delay 50ms` | 5 / 5 | target error ≤ 15 ms | 0.01 / 0.14 / 1.14 | 0.00 / 0.07 / 1.07 | 101.27 | 0.51 | 5 |
+| High jitter | `delay 40ms 20ms` | 5 / 5 | target error ≤ 25 ms | 1.05 / 5.79 / 14.42 | 0.00 / 1.88 / 8.74 | 80.64 | 270.01 | 5 |
+| Bursty loss | `loss 5% 10%` | 5 / 5 | target error ≤ 15 ms | 0.01 / 0.10 / 0.30 | 0.00 / 0.11 / 0.32 | 0.73 | 0.06 | 5 |
+| Late arrivals + loss | `delay 200ms 150ms loss 5% 10%` | 2 / 2 | late = dropped | 3.42 / 40.97 / 106.27 | 0.07 / 16.03 / 80.14 | 397.18 | 14910.35 | 2 |
+
+## What happened to every command
+
+One row per scenario; each command counts once per client.
+
+| Scenario | Sent to clients | Executed and confirmed | Executed, confirmation lost | Late, dropped | Command lost in network | Rejected by client | Unexplained | Datagrams lost |
+|---|---|---|---|---|---|---|---|---|
+| Baseline | 1000 | 1000 | 0 | 0 | 0 | 0 | 0 | 0.00% |
+| Symmetric delay | 1000 | 1000 | 0 | 0 | 0 | 0 | 0 | 0.00% |
+| High jitter | 1000 | 1000 | 0 | 0 | 0 | 0 | 0 | 0.00% |
+| Bursty loss | 1000 | 974 | 18 | 0 | 8 | 0 | 0 | 1.24% |
+| Late arrivals + loss | 400 | 330 | 3 | 57 | 10 | 0 | 0 | 1.35% |
+
+## Every run
+
+| Scenario | Seed | Complete cmds | Worst divergence | Worst \|target error\| | Median offset error | Late drops | Commands lost | Confirmations lost | Result |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline | 1 | 50 / 50 | 0.37 | 1.52 | 0.173 | 0 | 0 | 0 | pass |
+| Baseline | 2 | 50 / 50 | 0.25 | 0.26 | 0.152 | 0 | 0 | 0 | pass |
+| Baseline | 3 | 50 / 50 | 0.35 | 0.44 | 0.145 | 0 | 0 | 0 | pass |
+| Baseline | 4 | 50 / 50 | 0.41 | 13.07 | 0.125 | 0 | 0 | 0 | pass |
+| Baseline | 5 | 50 / 50 | 0.34 | 2.08 | 0.166 | 0 | 0 | 0 | pass |
+| Symmetric delay | 1 | 50 / 50 | 0.83 | 0.69 | 0.091 | 0 | 0 | 0 | pass |
+| Symmetric delay | 2 | 50 / 50 | 0.53 | 0.56 | 0.103 | 0 | 0 | 0 | pass |
+| Symmetric delay | 3 | 50 / 50 | 0.52 | 0.46 | 0.167 | 0 | 0 | 0 | pass |
+| Symmetric delay | 4 | 50 / 50 | 1.14 | 1.07 | 0.047 | 0 | 0 | 0 | pass |
+| Symmetric delay | 5 | 50 / 50 | 0.29 | 0.37 | 0.113 | 0 | 0 | 0 | pass |
+| High jitter | 1 | 50 / 50 | 12.05 | 8.40 | 1.882 | 0 | 0 | 0 | pass |
+| High jitter | 2 | 50 / 50 | 12.28 | 8.74 | 2.032 | 0 | 0 | 0 | pass |
+| High jitter | 3 | 50 / 50 | 14.42 | 8.30 | 1.869 | 0 | 0 | 0 | pass |
+| High jitter | 4 | 50 / 50 | 10.70 | 7.84 | 1.914 | 0 | 0 | 0 | pass |
+| High jitter | 5 | 50 / 50 | 14.21 | 8.13 | 2.016 | 0 | 0 | 0 | pass |
+| Bursty loss | 1 | 48 / 50 | 0.28 | 0.32 | 0.159 | 0 | 2 | 5 | pass |
+| Bursty loss | 2 | 49 / 50 | 0.20 | 0.25 | 0.160 | 0 | 1 | 1 | pass |
+| Bursty loss | 3 | 48 / 50 | 0.29 | 0.31 | 0.162 | 0 | 2 | 8 | pass |
+| Bursty loss | 4 | 48 / 50 | 0.30 | 0.32 | 0.165 | 0 | 2 | 2 | pass |
+| Bursty loss | 5 | 49 / 50 | 0.28 | 0.20 | 0.114 | 0 | 1 | 2 | pass |
+| Late arrivals + loss | 1 | 20 / 50 | 95.29 | 62.04 | 14.365 | 32 | 3 | 2 | pass |
+| Late arrivals + loss | 2 | 26 / 50 | 106.27 | 80.14 | 14.430 | 25 | 7 | 1 | pass |
+
+matplotlib not installed -> skipping plots (pip install matplotlib)
+
+results: /tmp/work/results/matrix_20261225-182303

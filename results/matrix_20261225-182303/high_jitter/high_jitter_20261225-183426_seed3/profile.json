@@ -1,0 +1,27 @@
+{
+  "profile": "high_jitter",
+  "title": "High jitter",
+  "netem": "delay 40ms 20ms",
+  "netem_applied": [
+    "+ tc qdisc add dev lo root netem delay 40ms 20ms seed 3",
+    "qdisc netem 800f: root refcnt 2 limit 1000 delay 40ms  20ms seed 3"
+  ],
+  "tolerance_ms": 25.0,
+  "criterion": "target_error",
+  "allow_loss": false,
+  "supplementary": false,
+  "seed": 3,
+  "skews_ms": [
+    0.0,
+    -104.8,
+    17.7,
+    -52.0
+  ],
+  "clients": 4,
+  "commands": 50,
+  "lead_ms": 500,
+  "interval_ms": 1000,
+  "interface": "lo",
+  "server_exit_code": 0,
+  "pcap_bytes": 431008
+}

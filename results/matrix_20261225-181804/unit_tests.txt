@@ -1,0 +1,37 @@
+............[     t +   0.001s] cmd 5: DEADLINE MISS, arrived 50.063 ms late -> dropped
+[     t +   0.002s] cmd 5: DUPLICATE
+....................[     t +   0.001s] cmd 1: REJECTED_NOT_READY
+[     t +   0.002s] cmd 1: buffered BREACH, fires in 49.9 ms (offset +0.000 ms)
+[     t +   0.052s] cmd 1: *** BREACH EXECUTED *** (local 1798222678542042, server-time err +0.056 ms, overshoot 0.056 ms)
+...........................[  test +   0.001s] cmd 1: buffered BREACH, fires in 500.0 ms (offset +0.000 ms)
+[  test +   0.001s] cmd 1: DUPLICATE
+.[  test +   0.004s] cmd 1: buffered BREACH, fires in 499.9 ms (offset +0.000 ms)
+[  test +   0.004s] cmd 1: CANCELLED session 100->None
+[  test +   0.007s] WELCOME: node_id=1, sync every 100 ms, simulated skew=+0.0 ms
+[  test +   0.008s] cmd 1: buffered BREACH, fires in 499.9 ms (offset +0.000 ms)
+.[  test +   0.001s] cmd 1: buffered BREACH, fires in 500.0 ms (offset +0.000 ms)
+[  test +   0.001s] cmd 1: CANCELLED session 100->None
+[  test +   0.002s] WELCOME: node_id=2, sync every 100 ms, simulated skew=+0.0 ms
+.[  test +   0.003s] cmd 1: buffered BREACH, fires in 499.9 ms (offset +0.000 ms)
+[  test +   0.003s] cmd 1: CANCELLED session 100->None
+[  test +   0.006s] WELCOME: node_id=1, sync every 100 ms, simulated skew=+0.0 ms
+.[  test +   0.001s] cmd 1: buffered BREACH, fires in 500.0 ms (offset +0.000 ms)
+[  test +   0.001s] cmd 1: CANCELLED session 100->None
+.[  test +   0.001s] cmd 1: REJECTED_NOT_READY
+..[  test +   0.001s] cmd 1: REJECTED_SESSION expected session 100
+..[server +   0.001s] cmd 1: node 1 executed at target+0.010 ms (offset=+0.010 ms, rtt=0.020 ms)
+.[server +   0.001s] cmd 1: node 1 executed at target+0.010 ms (offset=+0.010 ms, rtt=0.020 ms)
+.[server +   0.001s] BYE from node 1
+.[server +   0.001s] cmd 1: node 1 reported DEADLINE MISS
+...[server +   0.001s] HELLO from ('127.0.0.1', 51001) -> assigned node_id=1 (1/2 clients)
+.[server +   0.001s] cmd 1: node 1 executed at target+0.010 ms (offset=+0.010 ms, rtt=0.020 ms)
+[server +   0.002s] ============================================================
+[server +   0.002s] commands=1 clients=2 misses=0
+[server +   0.002s] RESULT: FAIL (acceptance: divergence <= 5 ms, all confirms received)
+[server +   0.002s] outputs in /tmp/tmpurmo3xog
+............[     r +   0.006s] cmd 1: *** BREACH EXECUTED *** (local 10000, server-time err +0.000 ms, overshoot 10.000 ms)
+...........................
+----------------------------------------------------------------------
+Ran 114 tests in 5.967s
+
+OK

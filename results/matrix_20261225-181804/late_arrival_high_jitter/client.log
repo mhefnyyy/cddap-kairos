@@ -1,0 +1,41 @@
+[    c1 +   0.000s] KAIROS/1 client 'c1' -> ('127.0.0.1', 45959)
+[    c1 +   0.097s] WELCOME: node_id=1, sync every 50 ms, simulated skew=+75.0 ms
+[    c1 +   1.462s] cmd 1: buffered BREACH, fires in 274.9 ms (offset -76.491 ms)
+[    c1 +   1.487s] cmd 1: DUPLICATE
+[    c1 +   1.493s] cmd 2: DEADLINE MISS, arrived 76.059 ms late -> dropped
+[    c1 +   1.517s] cmd 3: buffered BREACH, fires in 272.0 ms (offset -73.847 ms)
+[    c1 +   1.523s] cmd 4: DEADLINE MISS, arrived 53.594 ms late -> dropped
+[    c1 +   1.525s] cmd 3: DUPLICATE
+[    c1 +   1.574s] cmd 6: DEADLINE MISS, arrived 51.295 ms late -> dropped
+[    c1 +   1.588s] cmd 5: buffered BREACH, fires in 255.1 ms (offset -73.175 ms)
+[    c1 +   1.604s] cmd 5: DUPLICATE
+[    c1 +   1.623s] cmd 7: buffered BREACH, fires in 276.4 ms (offset -75.015 ms)
+[    c1 +   1.646s] cmd 7: DUPLICATE
+[    c1 +   1.652s] cmd 8: DEADLINE MISS, arrived 73.719 ms late -> dropped
+[    c1 +   1.688s] cmd 9: buffered BREACH, fires in 266.7 ms (offset -75.801 ms)
+[    c1 +   1.707s] cmd 9: DUPLICATE
+[    c1 +   1.714s] cmd 10: DEADLINE MISS, arrived 79.252 ms late -> dropped
+[    c1 +   1.737s] cmd 1: *** BREACH EXECUTED *** (local 1798222749655469, server-time err +0.030 ms, overshoot 0.030 ms)
+[    c1 +   1.744s] cmd 11: buffered BREACH, fires in 264.5 ms (offset -76.644 ms)
+[    c1 +   1.756s] cmd 12: DEADLINE MISS, arrived 68.239 ms late -> dropped
+[    c1 +   1.789s] cmd 3: *** BREACH EXECUTED *** (local 1798222749707124, server-time err +0.047 ms, overshoot 0.047 ms)
+[    c1 +   1.803s] cmd 13: buffered BREACH, fires in 258.6 ms (offset -75.843 ms)
+[    c1 +   1.808s] cmd 14: DEADLINE MISS, arrived 66.972 ms late -> dropped
+[    c1 +   1.836s] cmd 16: DEADLINE MISS, arrived 40.890 ms late -> dropped
+[    c1 +   1.837s] cmd 15: buffered BREACH, fires in 278.6 ms (offset -75.843 ms)
+[    c1 +   1.843s] cmd 5: *** BREACH EXECUTED *** (local 1798222749760816, server-time err +0.037 ms, overshoot 0.037 ms)
+[    c1 +   1.894s] cmd 17: buffered BREACH, fires in 279.0 ms (offset -77.120 ms)
+[    c1 +   1.899s] cmd 7: *** BREACH EXECUTED *** (local 1798222749817170, server-time err +0.047 ms, overshoot 0.047 ms)
+[    c1 +   1.920s] cmd 18: DEADLINE MISS, arrived 64.479 ms late -> dropped
+[    c1 +   1.948s] cmd 20: DEADLINE MISS, arrived 38.098 ms late -> dropped
+[    c1 +   1.955s] cmd 9: *** BREACH EXECUTED *** (local 1798222749872930, server-time err +0.035 ms, overshoot 0.035 ms)
+[    c1 +   1.986s] cmd 19: buffered BREACH, fires in 244.9 ms (offset -80.496 ms)
+[    c1 +   2.008s] cmd 21: REJECTED_SESSION expected session 1
+[    c1 +   2.008s] cmd 11: *** BREACH EXECUTED *** (local 1798222749926502, server-time err +0.385 ms, overshoot 0.385 ms)
+[    c1 +   2.018s] cmd 22: REJECTED_SESSION expected session 1
+[    c1 +   2.036s] cmd 23: REJECTED_SESSION expected session 1
+[    c1 +   2.061s] cmd 13: *** BREACH EXECUTED *** (local 1798222749979562, server-time err +0.124 ms, overshoot 0.124 ms)
+[    c1 +   2.115s] cmd 15: *** BREACH EXECUTED *** (local 1798222750033281, server-time err +0.032 ms, overshoot 0.032 ms)
+[    c1 +   2.173s] cmd 17: *** BREACH EXECUTED *** (local 1798222750090983, server-time err +0.048 ms, overshoot 0.048 ms)
+[    c1 +   2.231s] cmd 19: *** BREACH EXECUTED *** (local 1798222750149386, server-time err +0.036 ms, overshoot 0.036 ms)
+[    c1 +   3.331s] BYE from server, shutting down
